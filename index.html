@@ -1,0 +1,2940 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Kayathri Infotech – Service Suite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Syne:wght@700;800&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+<style>
+/* ═══════════════════════════════════════════════════════
+   DESIGN TOKENS
+═══════════════════════════════════════════════════════ */
+:root{
+  --navy:#0f1f3d; --navy-2:#16294f; --navy-3:#1e3a6e;
+  --blue:#2563eb; --blue-light:#eff6ff; --blue-mid:#3b82f6; --blue-dark:#1d4ed8;
+  --green:#16a34a; --green-light:#f0fdf4;
+  --orange:#f97316; --orange-light:#fff7ed;
+  --red:#dc2626; --yellow:#ca8a04; --yellow-light:#fefce8;
+  --purple:#8b5cf6; --purple-light:#f5f3ff;
+  --teal:#0d9488; --teal-light:#f0fdfa;
+  --cyan:#06b6d4;
+  --gray-50:#f8fafc; --gray-100:#f1f5f9; --gray-200:#e2e8f0;
+  --gray-300:#cbd5e1; --gray-400:#94a3b8; --gray-500:#64748b;
+  --gray-600:#475569; --gray-700:#334155; --gray-800:#1e293b; --gray-900:#0f172a;
+  --radius:14px; --radius-lg:20px; --radius-sm:9px;
+  --shadow:0 4px 24px rgba(15,31,61,0.07);
+  --shadow-lg:0 12px 40px rgba(15,31,61,0.14);
+  --sidebar-w:240px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'DM Sans','Noto Sans Tamil',sans-serif;background:var(--gray-50);color:var(--gray-800);min-height:100vh;overflow-x:hidden}
+button{font-family:inherit}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:var(--gray-300);border-radius:6px}
+::-webkit-scrollbar-thumb:hover{background:var(--gray-400)}
+
+/* ═══════════════════════════════════════════════════════
+   APP SHELL
+═══════════════════════════════════════════════════════ */
+#app-shell{display:none;min-height:100vh}
+#app-shell.active{display:flex}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  width:var(--sidebar-w); flex-shrink:0; min-height:100vh;
+  background:linear-gradient(180deg,var(--navy) 0%, var(--navy-2) 100%);
+  display:flex; flex-direction:column; position:sticky; top:0; height:100vh; z-index:50;
+}
+.sidebar-brand{display:flex;align-items:center;gap:11px;padding:22px 18px 18px}
+.sidebar-logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#3b82f6,#2563eb);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:18px;font-family:'Syne',sans-serif;flex-shrink:0;box-shadow:0 4px 14px rgba(37,99,235,.4)}
+.sidebar-brand h1{font-size:13.5px;font-weight:700;color:#fff;font-family:'Syne',sans-serif;line-height:1.25}
+.sidebar-brand p{font-size:9.5px;color:#8ea3c9;margin-top:2px}
+
+.sidebar-section-label{font-size:9.5px;font-weight:700;color:#5b75a8;text-transform:uppercase;letter-spacing:.08em;padding:14px 18px 6px}
+.sidebar-nav{flex:1;overflow-y:auto;padding-bottom:10px}
+.snav-item{display:flex;align-items:center;gap:11px;padding:10px 18px;margin:1px 10px;border-radius:10px;cursor:pointer;color:#b9c6e3;font-size:13px;font-weight:600;transition:.15s;white-space:nowrap;border:none;background:transparent;width:calc(100% - 20px);text-align:left}
+.snav-item i{width:16px;text-align:center;font-size:13px;flex-shrink:0}
+.snav-item:hover{background:rgba(255,255,255,.06);color:#fff}
+.snav-item.active{background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;box-shadow:0 4px 14px rgba(37,99,235,.35)}
+
+.sidebar-foot{padding:14px 18px;border-top:1px solid rgba(255,255,255,.08)}
+.sidebar-user{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+.sidebar-user-avatar{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:12px;flex-shrink:0}
+.sidebar-user-info{overflow:hidden}
+.sidebar-user-info .un{font-size:12px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sidebar-user-info .ur{font-size:10px;color:#8ea3c9}
+.sidebar-logout{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;padding:8px;border-radius:9px;background:rgba(220,38,38,.15);color:#fca5a5;border:1px solid rgba(220,38,38,.25);font-size:11.5px;font-weight:700;cursor:pointer;transition:.15s}
+.sidebar-logout:hover{background:rgba(220,38,38,.28)}
+
+/* ── MAIN CONTENT AREA ── */
+.content-area{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{background:#fff;border-bottom:1px solid var(--gray-200);position:sticky;top:0;z-index:40;box-shadow:0 1px 4px rgba(0,0,0,.03)}
+.topbar-inner{padding:0 24px;display:flex;align-items:center;gap:14px;height:60px;flex-wrap:wrap}
+.topbar-title{font-size:16px;font-weight:700;font-family:'Syne',sans-serif;color:var(--gray-800)}
+.topbar-sub{font-size:11px;color:var(--gray-400);margin-top:1px}
+.today-badge{background:var(--blue-light);color:var(--blue-dark);padding:4px 12px;border-radius:20px;font-size:11.5px;font-weight:700;white-space:nowrap;margin-left:auto}
+.mode-badge{font-size:10px;background:#fef3c7;color:#92400e;padding:3px 10px;border-radius:20px;font-weight:700;margin-left:6px}
+.menu-toggle{display:none;background:none;border:none;font-size:18px;color:var(--gray-600);cursor:pointer;padding:6px}
+
+.main{max-width:1500px;margin:0 auto;padding:22px 24px;width:100%}
+.tab-pane{display:none}.tab-pane.active{display:block}
+.module-pane{display:none}.module-pane.active{display:block}
+
+/* ── CARD ── */
+.card{background:#fff;border-radius:var(--radius-lg);box-shadow:var(--shadow);overflow:hidden;margin-bottom:20px;border:1px solid var(--gray-100)}
+.card-head{background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;padding:18px 24px}
+.card-head h2{font-size:17px;font-weight:700;font-family:'Syne',sans-serif}
+.card-head p{font-size:11px;opacity:.85;margin-top:2px}
+.card-head.green{background:linear-gradient(135deg,#15803d,#16a34a)}
+.card-head.orange{background:linear-gradient(135deg,#c2410c,#f97316)}
+.card-head.purple{background:linear-gradient(135deg,#6d28d9,#8b5cf6)}
+.card-head.teal{background:linear-gradient(135deg,#0f766e,#14b8a6)}
+.card-head.navy{background:linear-gradient(135deg,#0f1f3d,#1e3a6e)}
+
+/* ── FORM GRID ── */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:22px 24px}
+@media(max-width:760px){.form-grid{grid-template-columns:1fr;padding:14px}}
+.field label{display:block;font-size:10px;font-weight:700;color:var(--gray-400);letter-spacing:.06em;text-transform:uppercase;margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;border:1.5px solid var(--gray-200);border-radius:11px;padding:10px 13px;font-size:13px;font-family:inherit;outline:none;transition:.2s;background:#fff;color:var(--gray-800)}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue-mid);box-shadow:0 0 0 3px rgba(59,130,246,.12)}
+.field textarea{resize:none}
+.receipt-num-box{background:var(--blue-light);border:1.5px solid #bfdbfe;border-radius:11px;padding:10px 13px;font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700;color:var(--blue-dark)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-foot{padding:14px 24px;background:var(--gray-50);border-top:1px solid var(--gray-200);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:11px;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:.2s;font-family:inherit;white-space:nowrap}
+.btn-primary{background:var(--blue-dark);color:#fff;box-shadow:0 4px 12px rgba(29,78,216,.3)}
+.btn-primary:hover{background:#1e40af}
+.btn-ghost{background:transparent;color:var(--gray-600);border:1.5px solid var(--gray-200)}
+.btn-ghost:hover{background:var(--gray-100)}
+.btn-green{background:var(--green);color:#fff}
+.btn-green:hover{background:#15803d}
+.btn-wa{background:#25d366;color:#fff}
+.btn-wa:hover{background:#128c7e}
+.btn-orange{background:var(--orange);color:#fff}
+.btn-red{background:var(--red);color:#fff}
+.btn-purple{background:var(--purple);color:#fff}
+.btn-navy{background:var(--navy-3);color:#fff}
+.btn-sm{padding:6px 12px;font-size:11px;border-radius:8px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* ── BADGE ── */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700}
+.badge-pending{background:#fef3c7;color:#92400e}
+.badge-progress{background:#dbeafe;color:#1e40af}
+.badge-done{background:#dcfce7;color:#166534}
+.badge-delivered{background:#f3f4f6;color:#374151}
+.badge-received{background:#dbeafe;color:#1e40af}
+.badge-sent{background:#dcfce7;color:#166534}
+.badge-confirmed{background:#fed7aa;color:#9a3412}
+.badge-cancelled{background:#fee2e2;color:#991b1b}
+.badge-q-pending{background:#fef3c7;color:#92400e}
+
+/* ── TABLE ── */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+thead tr{background:var(--gray-50);border-bottom:2px solid var(--gray-200)}
+th{padding:11px 14px;font-size:10px;font-weight:700;color:var(--gray-400);text-align:left;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;position:sticky;top:0;background:var(--gray-50)}
+tbody tr{border-bottom:1px solid var(--gray-100);transition:.15s}
+tbody tr:hover{background:var(--blue-light)}
+td{padding:12px 14px;font-size:12px;vertical-align:middle}
+.td-mono{font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--blue-dark);font-size:12px}
+
+/* ── SEARCH BAR ── */
+.search-bar{display:flex;gap:8px;padding:14px 18px;border-bottom:1px solid var(--gray-200);flex-wrap:wrap}
+.search-wrap{position:relative;flex:1;min-width:180px}
+.search-wrap input{width:100%;border:1.5px solid var(--gray-200);border-radius:9px;padding:8px 13px 8px 34px;font-size:12px;font-family:inherit;outline:none}
+.search-wrap input:focus{border-color:var(--blue-mid)}
+.search-wrap i{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--gray-400);font-size:12px}
+.filter-sel{border:1.5px solid var(--gray-200);border-radius:9px;padding:8px 11px;font-size:12px;font-family:inherit;outline:none;background:#fff;color:var(--gray-800)}
+
+/* ── STATS ── */
+.eod-grid,.dash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.stat-box{background:#fff;border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);text-align:center;border:1px solid var(--gray-100);position:relative;overflow:hidden}
+.stat-box::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--blue-mid)}
+.stat-num{font-size:27px;font-weight:700;font-family:'JetBrains Mono',monospace}
+.stat-label{font-size:10px;color:var(--gray-400);margin-top:3px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+
+/* ── MODAL ── */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:200;align-items:center;justify-content:center;padding:14px;backdrop-filter:blur(2px)}
+.modal-bg.open{display:flex}
+.modal{background:#fff;border-radius:20px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;box-shadow:0 24px 70px rgba(0,0,0,.3)}
+.modal-head{padding:18px 22px;border-bottom:1px solid var(--gray-200);display:flex;align-items:center;justify-content:space-between}
+.modal-head h3{font-size:15px;font-weight:700;font-family:'Syne',sans-serif}
+.modal-close{background:none;border:none;font-size:20px;cursor:pointer;color:var(--gray-400);line-height:1}
+.modal-body{padding:18px 22px}
+.detail-row{display:flex;gap:8px;margin-bottom:9px;font-size:12px}
+.detail-row .dk{font-weight:700;color:var(--gray-400);min-width:100px;font-size:10px;text-transform:uppercase;letter-spacing:.05em;padding-top:1px}
+.detail-row .dv{color:var(--gray-800);line-height:1.5}
+.status-btns{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+
+/* ── WA MODAL ── */
+.wa-msg-box{background:var(--gray-50);border:1.5px solid var(--gray-200);border-radius:11px;padding:13px;font-size:12px;line-height:1.6;white-space:pre-wrap;margin:10px 0;max-height:200px;overflow-y:auto}
+
+/* ── QUOTE MODULE ── */
+.q-stats-bar{display:flex;gap:10px;padding:14px 20px;flex-wrap:wrap;border-bottom:1px solid var(--gray-200);background:var(--gray-50)}
+.q-stat-pill{display:flex;align-items:center;gap:7px;background:#fff;border:1.5px solid var(--gray-200);border-radius:999px;padding:5px 13px;font-size:11px;font-weight:600}
+.q-stat-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.q-tabs{display:flex;gap:0;border-bottom:1px solid var(--gray-200);background:#fff;overflow-x:auto}
+.q-tab{padding:11px 18px;font-size:12px;font-weight:700;cursor:pointer;color:var(--gray-400);border-bottom:2px solid transparent;transition:.2s;white-space:nowrap;font-family:'Syne',sans-serif}
+.q-tab.active{color:var(--blue-dark);border-bottom-color:var(--blue-dark)}
+.q-section{display:none;padding:18px 20px}
+.q-section.active{display:block}
+.tl-item{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--gray-100);font-size:11px}
+.tl-dot{width:7px;height:7px;border-radius:50%;background:var(--orange);margin-top:3px;flex-shrink:0}
+.tl-time{color:var(--gray-400);white-space:nowrap;min-width:120px}
+.overdue{color:var(--red);font-weight:700}
+.warning{color:var(--yellow);font-weight:700}
+.ok{color:var(--green)}
+
+/* ── OUTSOURCE MODULE ── */
+.partner-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;padding:18px 20px}
+.partner-card{background:#fff;border:1.5px solid var(--gray-200);border-radius:14px;padding:16px;transition:.2s;position:relative;overflow:hidden}
+.partner-card:hover{border-color:var(--blue-mid);box-shadow:0 4px 16px rgba(29,78,216,.12)}
+.partner-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--blue-dark)}
+.partner-card.orange::before{background:var(--orange)}
+.partner-card.green::before{background:var(--green)}
+.partner-card.purple::before{background:var(--purple)}
+.partner-card.teal::before{background:var(--teal)}
+.partner-name{font-size:15px;font-weight:700;font-family:'Syne',sans-serif;margin-bottom:3px}
+.partner-specialty{font-size:11px;background:var(--blue-light);color:var(--blue-dark);border-radius:8px;padding:2px 9px;display:inline-block;margin-bottom:10px;font-weight:600}
+.partner-info{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--gray-600);margin-bottom:10px}
+.partner-info span{display:flex;align-items:center;gap:6px}
+.partner-info i{color:var(--gray-400);width:14px;text-align:center}
+.partner-actions{display:flex;gap:7px;flex-wrap:wrap}
+
+/* ── OUTSOURCE FORM ── */
+.outsource-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:18px 20px}
+@media(max-width:600px){.outsource-form-grid{grid-template-columns:1fr}}
+
+/* ── PRINT ── */
+#print-area{display:none}
+@media print{
+  body>*:not(#print-area){display:none!important}
+  #print-area{display:block!important}
+  @page{size:A4 landscape;margin:0}
+  .print-page{width:297mm;height:210mm;display:flex;flex-direction:row;background:#fff}
+  .receipt{width:148.5mm;height:210mm;padding:8mm 7mm;box-sizing:border-box;border-right:1.5px dashed #999;font-size:11.5px;line-height:1.35;position:relative;font-family:'DM Sans',sans-serif;overflow:hidden;color:#000}
+  .receipt:last-child{border-right:none}
+  .r-head{text-align:center;border-bottom:1.5px solid #000;padding-bottom:6px;margin-bottom:8px}
+  .r-shop{font-size:16px;font-weight:700;letter-spacing:.02em;font-family:'Syne',sans-serif}
+  .r-addr{font-size:9.5px;margin-top:2px}
+  .r-title{margin-top:6px;display:inline-block;border:1.5px solid #000;padding:2px 16px;font-size:12px;font-weight:700;letter-spacing:.08em}
+  .r-row{display:flex;justify-content:space-between;margin-bottom:8px;font-size:11px}
+  .r-num{font-size:20px;font-weight:700;font-family:monospace}
+  .r-section{margin-bottom:7px}
+  .r-label{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#444;margin-bottom:2px}
+  .r-val{font-size:12px;font-weight:500}
+  .r-box{border:1px dashed #888;padding:4px 6px;min-height:34px;font-size:11px;white-space:pre-wrap}
+  .r-complaint{min-height:42px}
+  .r-amount{font-size:24px;font-weight:700;font-family:monospace}
+  .r-tc{font-size:9px;line-height:1.4;margin-bottom:5px}
+  .r-tc b{font-size:9.5px}
+  .r-signs{display:flex;justify-content:space-between;margin-top:8px;padding-top:5px;border-top:1px solid #000}
+  .r-sign{text-align:center;font-size:9.5px;width:45%}
+  .r-sign-line{border-top:1px solid #000;margin-bottom:3px;margin-top:18px}
+  .r-copy{position:absolute;bottom:4px;right:6px;font-size:9px;font-weight:700;color:#888;border:1px solid #ccc;padding:1px 6px;border-radius:3px}
+  .r-divider{border:none;border-top:1px dashed #ccc;margin:5px 0}
+  .r-serviceby{font-size:10px;background:#f3f4f6;padding:2px 8px;border-radius:4px;display:inline-block}
+}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:18px;right:18px;background:var(--navy);color:#fff;padding:11px 18px;border-radius:11px;font-size:12px;font-weight:600;display:none;align-items:center;gap:9px;z-index:300;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:300px}
+.toast.show{display:flex}
+
+/* ── PENDING ROW ── */
+.pending-row{background:#fffbeb}
+.actions-cell{display:flex;gap:5px;flex-wrap:wrap}
+
+/* ── WA EDITOR TEXTAREA ── */
+#wa-textarea{width:100%;height:240px;border:1.5px solid #d1fae5;border-radius:11px;padding:11px 13px;font-size:12px;font-family:'DM Sans',sans-serif;line-height:1.7;outline:none;resize:vertical;background:#fafffe;color:#1e293b}
+
+/* ── DIVIDER ── */
+.section-divider{border:none;border-top:1px solid var(--gray-200);margin:12px 0}
+
+/* ═══════════════════════════════════════════════════════
+   SPARE PARTS MODULE — restyled to match shell
+═══════════════════════════════════════════════════════ */
+.sp-section-title{color:var(--navy);border-bottom:2px solid var(--blue-mid);padding-bottom:8px;margin-bottom:16px;font-size:17px;font-weight:700;font-family:'Syne',sans-serif}
+.sp-card{background:#fff;border-radius:var(--radius-lg);padding:20px;margin-bottom:18px;box-shadow:var(--shadow);border:1px solid var(--gray-100)}
+.sp-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.sp-form label{display:flex;flex-direction:column;font-size:10.5px;font-weight:700;color:var(--gray-500);text-transform:uppercase;letter-spacing:.04em;gap:5px}
+.sp-form input,.sp-form select,.sp-form textarea{padding:10px 13px;border:1.5px solid var(--gray-200);border-radius:11px;font-size:13px;font-family:inherit;margin-top:0;font-weight:500;color:var(--gray-800);outline:none;transition:.2s}
+.sp-form input:focus,.sp-form select:focus,.sp-form textarea:focus{border-color:var(--blue-mid);box-shadow:0 0 0 3px rgba(59,130,246,.12)}
+.sp-full{grid-column:1/-1}
+.sp-submit{background:var(--blue-dark);color:#fff;border:none;padding:11px 26px;border-radius:11px;cursor:pointer;font-size:13px;font-weight:700;margin-top:4px;transition:.2s;box-shadow:0 4px 12px rgba(29,78,216,.3);justify-self:start;width:max-content}
+.sp-submit:hover{background:#1e40af}
+.sp-dash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:18px}
+.sp-dash-item{background:linear-gradient(135deg,#fff,var(--blue-light));border-radius:var(--radius);padding:18px;text-align:center;border:1px solid var(--gray-100);box-shadow:var(--shadow)}
+.sp-dash-item h2{margin:6px 0 0;font-size:28px;color:var(--navy);font-family:'JetBrains Mono',monospace;font-weight:700}
+.sp-dash-item p{margin:0;font-weight:700;font-size:11px;color:var(--gray-500);text-transform:uppercase;letter-spacing:.04em}
+.sp-status-badge{padding:3px 10px;border-radius:20px;color:#fff;font-size:11px;font-weight:700;display:inline-block}
+.sp-st-Ordered,.sp-st-Pending,.sp-st-InProgress{background:#ca8a04;color:#fff}
+.sp-st-Dispatched,.sp-st-Issued{background:#f97316}
+.sp-st-Received,.sp-st-Installed,.sp-st-Completed,.sp-st-Passed{background:#16a34a}
+.sp-st-Cancelled,.sp-st-Returned,.sp-st-Failed{background:#dc2626}
+.sp-st-Delivered{background:var(--navy-3)}
+.sp-actions button{padding:5px 11px;font-size:11px;margin-right:5px;cursor:pointer;border:none;border-radius:8px;font-weight:700}
+.sp-btn-del{background:#fee2e2;color:#dc2626}
+.sp-btn-edit{background:var(--blue-light);color:var(--blue-dark)}
+.sp-search-box{margin-bottom:14px}
+.sp-search-box input{width:100%;padding:11px 16px;border:1.5px solid var(--gray-200);border-radius:11px;font-size:13px;outline:none}
+.sp-search-box input:focus{border-color:var(--blue-mid)}
+.sp-alert{padding:10px 14px;border-radius:10px;margin-bottom:8px;font-size:12.5px;font-weight:500}
+.sp-alert-warn{background:#fffbeb;border:1.5px solid #fde68a;color:#92400e}
+.sp-alert-info{background:var(--blue-light);border:1.5px solid #bfdbfe;color:var(--blue-dark)}
+.sp-small-note{font-size:11.5px;color:var(--gray-400)}
+.sp-table th{background:var(--navy);color:#fff}
+.sp-report-btn{background:var(--purple);color:#fff;border:none;padding:11px 18px;border-radius:11px;cursor:pointer;font-size:12.5px;font-weight:700;margin:4px 6px 4px 0}
+.sp-report-btn:hover{background:#7c3aed}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .sidebar{position:fixed;left:-260px;top:0;transition:.25s;box-shadow:0 0 40px rgba(0,0,0,.3)}
+  .sidebar.open{left:0}
+  .menu-toggle{display:inline-flex}
+  .content-area{width:100%}
+  .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:49}
+  .sidebar-overlay.open{display:block}
+}
+@media(max-width:600px){
+  .topbar-inner{padding:0 14px}
+  .main{padding:12px}
+  .eod-grid,.dash-grid,.sp-dash-grid{grid-template-columns:1fr 1fr}
+  .partner-grid{grid-template-columns:1fr;padding:12px}
+  .today-badge{font-size:10px;padding:3px 8px}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════
+     LOGIN SCREEN (role-based)
+══════════════════════════════════════════════ -->
+<div id="login-screen" style="min-height:100vh;background:linear-gradient(135deg,#0f1f3d,#1e3a6e);display:flex;align-items:center;justify-content:center;padding:20px;font-family:'DM Sans',sans-serif">
+  <div style="background:#fff;border-radius:24px;padding:38px 34px;width:100%;max-width:380px;box-shadow:0 24px 70px rgba(0,0,0,.35)">
+    <div style="text-align:center;margin-bottom:26px">
+      <div style="width:54px;height:54px;border-radius:15px;background:linear-gradient(135deg,#3b82f6,#2563eb);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:24px;font-family:'Syne',sans-serif;margin:0 auto 14px;box-shadow:0 8px 22px rgba(37,99,235,.4)">K</div>
+      <div style="font-size:19px;font-weight:700;color:#1e293b;font-family:'Syne',sans-serif">Kayathri Infotech</div>
+      <div style="font-size:11.5px;color:#94a3b8;margin-top:3px">Service Suite Login</div>
+    </div>
+
+    <div style="display:flex;gap:6px;background:var(--gray-100);border-radius:11px;padding:4px;margin-bottom:18px">
+      <button type="button" class="role-tab active" data-role="admin" onclick="selectLoginRole('admin')" style="flex:1;padding:9px;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;background:#fff;color:var(--blue-dark);box-shadow:0 1px 4px rgba(0,0,0,.08)">👑 Admin</button>
+      <button type="button" class="role-tab" data-role="staff" onclick="selectLoginRole('staff')" style="flex:1;padding:9px;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;background:transparent;color:var(--gray-500)">🧑‍💼 Staff</button>
+      <button type="button" class="role-tab" data-role="engineer" onclick="selectLoginRole('engineer')" style="flex:1;padding:9px;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;background:transparent;color:var(--gray-500)">🔧 Engineer</button>
+    </div>
+
+    <div id="login-name-field" style="margin-bottom:14px">
+      <label style="display:block;font-size:10px;font-weight:700;color:var(--gray-400);letter-spacing:.06em;text-transform:uppercase;margin-bottom:5px">Your Name</label>
+      <input type="text" id="login-name" placeholder="e.g. Murugan" style="width:100%;border:1.5px solid var(--gray-200);border-radius:11px;padding:11px 14px;font-size:13px;font-family:inherit;outline:none">
+    </div>
+
+    <div style="margin-bottom:8px">
+      <label style="display:block;font-size:10px;font-weight:700;color:var(--gray-400);letter-spacing:.06em;text-transform:uppercase;margin-bottom:5px">PIN</label>
+      <div id="login-pin-dots" style="display:flex;justify-content:center;gap:14px;margin:16px 0">
+        <div class="dot" style="width:14px;height:14px;border-radius:50%;background:#e2e8f0;transition:.2s"></div>
+        <div class="dot" style="width:14px;height:14px;border-radius:50%;background:#e2e8f0;transition:.2s"></div>
+        <div class="dot" style="width:14px;height:14px;border-radius:50%;background:#e2e8f0;transition:.2s"></div>
+        <div class="dot" style="width:14px;height:14px;border-radius:50%;background:#e2e8f0;transition:.2s"></div>
+      </div>
+    </div>
+    <div id="login-pin-pad" style="display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:10px">
+      <button onclick="pinKey('1')" class="pin-btn" style="padding:15px;border:1.5px solid #e2e8f0;border-radius:11px;font-size:19px;font-weight:700;cursor:pointer;background:#f8fafc;font-family:inherit">1</button>
+      <button onclick="pinKey('2')" class="pin-btn" style="padding:15px;border:1.5px solid #e2e8f0;border-radius:11px;font-size:19px;font-weight:700;cursor:pointer;background:#f8fafc;font-family:inherit">2</button>
+      <button onclick="pinKey('3')" class="pin-btn" style="padding:15px;border:1.5px solid #e2e8f0;border-radius:11px;font-size:19px;font-weight:700;cursor:pointer;background:#f8fafc;font-family:inherit">3</button>
+      <button onclick="pinKey('4')" class="pin-btn" style="padding:15px;border:1.5px solid #e2e8f0;border-radius:11px;font-size:19px;font-weight:700;cursor:pointer;background:#f8fafc;font-family:inherit">4</button>
+      <button onclick="pinKey('5')" class="pin-btn" style="padding:15px;border:1.5px solid #e2e8f0;border-radius:11px;font-size:19px;font-weight:700;cursor:pointer;background:#f8fafc;font-family:inherit">5</button>
+      <button onclick="pinKey('6')" class="pin-btn" style="padding:15px;border:1.5px solid #e2e8f0;border-radius:11px;font-size:19px;font-weight:700;cursor:pointer;background:#f8fafc;font-family:inherit">6</button>
+      <button onclick="pinKey('7')" class="pin-btn" style="padding:15px;border:1.5px solid #e2e8f0;border-radius:11px;font-size:19px;font-weight:700;cursor:pointer;background:#f8fafc;font-family:inherit">7</button>
+      <button onclick="pinKey('8')" class="pin-btn" style="padding:15px;border:1.5px solid #e2e8f0;border-radius:11px;font-size:19px;font-weight:700;cursor:pointer;background:#f8fafc;font-family:inherit">8</button>
+      <button onclick="pinKey('9')" class="pin-btn" style="padding:15px;border:1.5px solid #e2e8f0;border-radius:11px;font-size:19px;font-weight:700;cursor:pointer;background:#f8fafc;font-family:inherit">9</button>
+      <button onclick="pinBack()" style="padding:15px;border:1.5px solid #fee2e2;border-radius:11px;font-size:16px;font-weight:700;cursor:pointer;background:#fff5f5;color:#dc2626;font-family:inherit">⌫</button>
+      <button onclick="pinKey('0')" class="pin-btn" style="padding:15px;border:1.5px solid #e2e8f0;border-radius:11px;font-size:19px;font-weight:700;cursor:pointer;background:#f8fafc;font-family:inherit">0</button>
+      <button onclick="if(_pin.length>0)checkLoginPin()" style="padding:15px;border:none;border-radius:11px;font-size:13px;font-weight:700;cursor:pointer;background:var(--blue-dark);color:#fff;font-family:inherit">OK</button>
+    </div>
+    <div id="login-err" style="font-size:11.5px;font-weight:600;color:#dc2626;min-height:16px;text-align:center;opacity:0;transition:.3s"></div>
+    <div style="margin-top:12px;font-size:10px;color:#94a3b8;text-align:center;line-height:1.6">Admin PIN: 1234 &nbsp;|&nbsp; Staff PIN: 0000 &nbsp;|&nbsp; Engineer PIN: 1111</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     APP SHELL
+══════════════════════════════════════════════ -->
+<div id="sidebar-overlay" class="sidebar-overlay" onclick="closeSidebar()"></div>
+<div id="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-logo">K</div>
+      <div>
+        <h1>Kayathri Infotech</h1>
+        <p>Service Suite</p>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-label">Service Receipts</div>
+      <button class="snav-item active" data-mod="receipts" data-tab="new" onclick="navTo('receipts','new')"><i class="fas fa-plus"></i> New Receipt</button>
+      <button class="snav-item" data-mod="receipts" data-tab="list" onclick="navTo('receipts','list')"><i class="fas fa-list"></i> Receipts</button>
+      <button class="snav-item" data-mod="receipts" data-tab="quotes" onclick="navTo('receipts','quotes')"><i class="fas fa-tags"></i> Price Quotes</button>
+      <button class="snav-item" data-mod="receipts" data-tab="outsource" onclick="navTo('receipts','outsource')"><i class="fas fa-handshake"></i> Outsource</button>
+      <button class="snav-item" data-mod="receipts" data-tab="eod" id="snav-eod" onclick="navTo('receipts','eod')"><i class="fas fa-chart-bar"></i> End of Day</button>
+
+      <div class="sidebar-section-label">Spare Parts</div>
+      <button class="snav-item" data-mod="spares" data-tab="dashboard" onclick="navTo('spares','dashboard')"><i class="fas fa-gauge-high"></i> Dashboard</button>
+      <button class="snav-item" data-mod="spares" data-tab="customers" onclick="navTo('spares','customers')"><i class="fas fa-user"></i> Customers</button>
+      <button class="snav-item" data-mod="spares" data-tab="vendors" id="snav-vendors" onclick="navTo('spares','vendors')"><i class="fas fa-truck-field"></i> Vendors</button>
+      <button class="snav-item" data-mod="spares" data-tab="purchases" id="snav-purchases" onclick="navTo('spares','purchases')"><i class="fas fa-cart-shopping"></i> Spare Purchase</button>
+      <button class="snav-item" data-mod="spares" data-tab="received" onclick="navTo('spares','received')"><i class="fas fa-box-open"></i> Spare Received</button>
+      <button class="snav-item" data-mod="spares" data-tab="issue" onclick="navTo('spares','issue')"><i class="fas fa-screwdriver-wrench"></i> Engineer Issue</button>
+      <button class="snav-item" data-mod="spares" data-tab="repairs" onclick="navTo('spares','repairs')"><i class="fas fa-check-double"></i> Repair Completion</button>
+      <button class="snav-item" data-mod="spares" data-tab="reports" id="snav-reports" onclick="navTo('spares','reports')"><i class="fas fa-chart-pie"></i> Reports</button>
+      <button class="snav-item" data-mod="spares" data-tab="search" onclick="navTo('spares','search')"><i class="fas fa-magnifying-glass"></i> Search</button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="sidebar-user">
+        <div class="sidebar-user-avatar" id="sb-avatar">A</div>
+        <div class="sidebar-user-info">
+          <div class="un" id="sb-username">—</div>
+          <div class="ur" id="sb-role">—</div>
+        </div>
+      </div>
+      <button class="sidebar-logout" onclick="appLogout()"><i class="fas fa-right-from-bracket"></i> Logout</button>
+    </div>
+  </aside>
+
+  <div class="content-area">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <button class="menu-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+        <div>
+          <div class="topbar-title" id="topbar-title">New Service Receipt</div>
+          <div class="topbar-sub" id="topbar-sub">Computer · Laptop · Printer Service</div>
+        </div>
+        <span class="today-badge" id="today-badge">0 today</span>
+        <span id="sync-status" style="font-size:10px;color:var(--gray-400);margin-left:6px;display:none;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
+      </div>
+    </header>
+
+    <div class="main">
+      <!-- ══ MODULE: RECEIPTS ══ -->
+      <div class="module-pane active" id="module-receipts">
+<div class="tab-pane active" id="pane-new">
+  <div class="card">
+    <div class="card-head">
+      <h2>New Service Receipt</h2>
+      <p>Fill details → Save &amp; Print (2 copies A5 on A4) + WhatsApp</p>
+    </div>
+    <div class="form-grid">
+      <!-- LEFT -->
+      <div style="display:flex;flex-direction:column;gap:13px">
+        <div class="field">
+          <label>Receipt No.</label>
+          <div class="receipt-num-box" id="receipt-num">—</div>
+        </div>
+        <div class="grid2">
+          <div class="field">
+            <label>Date</label>
+            <input type="date" id="f-date">
+          </div>
+          <div class="field">
+            <label>Time</label>
+            <input type="time" id="f-time">
+          </div>
+        </div>
+        <div class="field">
+          <label>Customer Name *</label>
+          <input type="text" id="f-name" placeholder="Ramesh Kumar">
+        </div>
+        <div class="field">
+          <label>Mobile Number *</label>
+          <input type="tel" id="f-phone" placeholder="94432 56789">
+        </div>
+        <div class="field">
+          <label>Approximate Amount (₹)</label>
+          <input type="number" id="f-amount" placeholder="0" step="0.01">
+        </div>
+      </div>
+      <!-- RIGHT -->
+      <div style="display:flex;flex-direction:column;gap:13px">
+        <div class="grid2">
+          <div class="field">
+            <label>Device Type *</label>
+            <select id="f-device">
+              <option value="">Select</option>
+              <option>Laptop</option><option>Desktop</option>
+              <option>Printer</option><option>Monitor</option>
+              <option>All-in-One PC</option><option>UPS</option><option>Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Brand</label>
+            <input type="text" id="f-brand" placeholder="HP / Dell / Lenovo">
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="field">
+            <label>Model *</label>
+            <input type="text" id="f-model" placeholder="Pavilion 15">
+          </div>
+          <div class="field">
+            <label>Serial No.</label>
+            <input type="text" id="f-serial" placeholder="SN123...">
+          </div>
+        </div>
+        <div class="field">
+          <label>Accessories</label>
+          <textarea id="f-acc" rows="2" placeholder="Charger, bag, mouse... (or None)"></textarea>
+        </div>
+        <div class="field">
+          <label>Problem / Complaint *</label>
+          <textarea id="f-issue" rows="3" placeholder="Screen not working, slow performance..."></textarea>
+        </div>
+        <div class="field">
+          <label style="display:flex;align-items:center;gap:6px">
+            Service By
+            <span style="background:#fef3c7;color:#92400e;font-size:9px;padding:1px 6px;border-radius:8px;font-weight:700">INTERNAL</span>
+          </label>
+          <select id="f-serviceby">
+            <option value="In-House">🏠 In-House (நம் கடை)</option>
+            <option value="Outsource">🔄 Outsource (வெளியே)</option>
+          </select>
+        </div>
+        <!-- Outsource partner selector — shown only when Outsource selected -->
+        <div class="field" id="outsource-partner-field" style="display:none">
+          <label>Outsource Partner</label>
+          <select id="f-outsource-partner">
+            <option value="">-- Select Partner --</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="form-foot">
+      <button class="btn btn-ghost" onclick="resetForm()"><i class="fas fa-redo"></i> Clear</button>
+      <button class="btn btn-primary" onclick="createReceipt()"><i class="fas fa-print"></i> Save &amp; Print Receipt</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     TAB 2: RECEIPTS LIST
+══════════════════════════════════════════════ -->
+<div class="tab-pane" id="pane-list">
+  <div class="card">
+    <div class="search-bar">
+      <div class="search-wrap">
+        <i class="fas fa-search"></i>
+        <input type="text" id="search-inp" placeholder="Search name, phone, receipt no..." oninput="renderTable()">
+      </div>
+      <select class="filter-sel" id="filter-status" onchange="renderTable()">
+        <option value="">All Status</option>
+        <option value="Pending">Pending</option>
+        <option value="In Progress">In Progress</option>
+        <option value="Done">Done</option>
+        <option value="Delivered">Delivered</option>
+      </select>
+      <select class="filter-sel" id="filter-serviceby" onchange="renderTable()">
+        <option value="">All Service</option>
+        <option value="In-House">🏠 In-House</option>
+        <option value="Outsource">🔄 Outsource</option>
+      </select>
+      <select class="filter-sel" id="filter-date" onchange="renderTable()">
+        <option value="">All Dates</option>
+        <option value="today">Today</option>
+        <option value="week">This Week</option>
+      </select>
+      <button class="btn btn-ghost btn-sm" onclick="exportReceiptsData()"><i class="fas fa-download"></i> Export JSON</button>
+      <label class="btn btn-ghost btn-sm" style="cursor:pointer">
+        <i class="fas fa-upload"></i> Import JSON
+        <input type="file" accept=".json" id="import-file-input" style="display:none" onchange="importReceiptsJSON(event)">
+      </label>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Receipt #</th><th>Date</th><th>Customer</th><th>Phone</th>
+            <th>Device</th><th>Amount</th><th>Service</th><th>Status</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div style="padding:10px 18px;font-size:11px;color:var(--gray-400)">
+      Showing <b id="res-count">0</b> receipts
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     TAB 3: PRICE QUOTES
+══════════════════════════════════════════════ -->
+<div class="tab-pane" id="pane-quotes">
+  <div class="card">
+    <div class="card-head orange">
+      <h2>💰 Price Quote Tracker</h2>
+      <p>Spare parts / Service quotes — Main Office → Branch tracking</p>
+    </div>
+
+    <!-- Quote Stats Bar -->
+    <div class="q-stats-bar" id="q-stats-bar"></div>
+
+    <!-- Quote Sub-Tabs -->
+    <div class="q-tabs">
+      <div class="q-tab active" onclick="switchQTab('qnew')">➕ New Quote</div>
+      <div class="q-tab" onclick="switchQTab('qtrack')">📋 All Quotes</div>
+      <div class="q-tab" onclick="switchQTab('qpending')">⏳ Pending</div>
+      <div class="q-tab" onclick="switchQTab('qlog')">📜 Activity Log</div>
+    </div>
+
+    <!-- Q: NEW QUOTE -->
+    <div class="q-section active" id="qsec-qnew">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div class="field">
+          <label>Receipt / Job No.</label>
+          <input type="text" id="q-jobNo" placeholder="e.g. KI-1450">
+        </div>
+        <div class="field">
+          <label>Customer Name</label>
+          <input type="text" id="q-custName" placeholder="Customer name">
+        </div>
+        <div class="field">
+          <label>Customer Mobile</label>
+          <input type="tel" id="q-custMobile" placeholder="+91 99999 99999">
+        </div>
+        <div class="field">
+          <label>Device / Item</label>
+          <input type="text" id="q-device" placeholder="e.g. Dell Laptop, Printer">
+        </div>
+        <div class="field">
+          <label>Spare Part / Service Required</label>
+          <input type="text" id="q-spare" placeholder="e.g. LCD Screen, HDD">
+        </div>
+        <div class="field">
+          <label>Staff (Who Asked?)</label>
+          <input type="text" id="q-staff" placeholder="Staff name">
+        </div>
+        <div class="field">
+          <label>Requested On</label>
+          <input type="datetime-local" id="q-reqOn">
+        </div>
+        <div class="field">
+          <label>Priority</label>
+          <select id="q-priority">
+            <option value="normal">Normal</option>
+            <option value="urgent">🔴 Urgent</option>
+            <option value="low">Low</option>
+          </select>
+        </div>
+        <div class="field" style="grid-column:1/-1">
+          <label>Notes / Remarks</label>
+          <textarea id="q-notes" rows="2" placeholder="Any extra details..."></textarea>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:16px">
+        <button class="btn btn-orange" onclick="addQuote()">✅ Submit Quote Request</button>
+        <button class="btn btn-ghost" onclick="clearQuoteForm()">Clear</button>
+      </div>
+    </div>
+
+    <!-- Q: ALL QUOTES -->
+    <div class="q-section" id="qsec-qtrack">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+        <input type="text" id="q-search" placeholder="🔍 Search job, customer, spare..." oninput="renderQuoteTable()" style="flex:1;min-width:170px;border:1.5px solid var(--gray-200);border-radius:9px;padding:8px 12px;font-size:12px;font-family:inherit;outline:none">
+        <select id="q-statusFilter" onchange="renderQuoteTable()" style="border:1.5px solid var(--gray-200);border-radius:9px;padding:8px 10px;font-size:12px;font-family:inherit;outline:none;background:#fff">
+          <option value="">All Status</option>
+          <option value="pending">Pending</option>
+          <option value="received">Price Received</option>
+          <option value="sent">Sent to Client</option>
+          <option value="confirmed">Confirmed</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+        <select id="q-priorityFilter" onchange="renderQuoteTable()" style="border:1.5px solid var(--gray-200);border-radius:9px;padding:8px 10px;font-size:12px;font-family:inherit;outline:none;background:#fff">
+          <option value="">All Priority</option>
+          <option value="urgent">Urgent</option>
+          <option value="normal">Normal</option>
+          <option value="low">Low</option>
+        </select>
+        <span id="q-filterCount" style="font-size:11px;color:var(--gray-400);align-self:center"></span>
+        <button class="btn btn-ghost btn-sm" onclick="exportQuotesData()"><i class="fas fa-download"></i> Export</button>
+        <label class="btn btn-ghost btn-sm" style="cursor:pointer">
+          <i class="fas fa-upload"></i> Import
+          <input type="file" accept=".json" id="q-import-file" style="display:none" onchange="importQuotesData(event)">
+        </label>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th><th>Job No.</th><th>Customer</th><th>Device</th>
+              <th>Spare Part</th><th>Staff</th><th>Status</th><th>Arrival</th><th>Waiting</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="q-tableBody"></tbody>
+        </table>
+      </div>
+      <div id="q-empty" style="display:none;text-align:center;padding:40px;color:var(--gray-400)">
+        📭 No quotes found
+      </div>
+    </div>
+
+    <!-- Q: PENDING -->
+    <div class="q-section" id="qsec-qpending">
+      <div style="font-size:12px;color:var(--gray-400);margin-bottom:12px">Quotes waiting for Main Office price or not yet sent to customer.</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>#</th><th>Job No.</th><th>Customer</th><th>Spare Part</th><th>Staff</th><th>Waiting Since</th><th>Status</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="q-pendingBody"></tbody>
+        </table>
+      </div>
+      <div id="q-emptyPending" style="display:none;text-align:center;padding:40px;color:var(--gray-400)">
+        🎉 No pending quotes! All responded.
+      </div>
+    </div>
+
+    <!-- Q: LOG -->
+    <div class="q-section" id="qsec-qlog">
+      <div style="font-size:13px;font-weight:700;color:var(--gray-600);margin-bottom:12px">📜 Activity Log</div>
+      <div id="q-activityLog"></div>
+      <div id="q-emptyLog" style="display:none;text-align:center;padding:30px;color:var(--gray-400)">
+        📝 No activity yet
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     TAB 4: OUTSOURCE PARTNERS
+══════════════════════════════════════════════ -->
+<div class="tab-pane" id="pane-outsource">
+  <div class="card" style="margin-bottom:18px">
+    <div class="card-head purple">
+      <h2>🔄 Outsource Partners</h2>
+      <p>வெளியே repair கொடுக்கும் கடைகள் / தகவல்கள்</p>
+    </div>
+
+    <!-- Add Partner Form -->
+    <div class="outsource-form-grid">
+      <div class="field">
+        <label>Partner / Shop Name *</label>
+        <input type="text" id="op-name" placeholder="e.g. Sri Murugan Electronics">
+      </div>
+      <div class="field">
+        <label>Specialty / Brand Handled</label>
+        <input type="text" id="op-specialty" placeholder="e.g. Apple, Samsung, Printers">
+      </div>
+      <div class="field">
+        <label>Contact Person</label>
+        <input type="text" id="op-contact" placeholder="Owner / Staff name">
+      </div>
+      <div class="field">
+        <label>Mobile Number *</label>
+        <input type="tel" id="op-mobile" placeholder="94432 56789">
+      </div>
+      <div class="field">
+        <label>Address / Location</label>
+        <input type="text" id="op-address" placeholder="Street, Area, City">
+      </div>
+      <div class="field">
+        <label>Card Color</label>
+        <select id="op-color">
+          <option value="blue">🔵 Blue</option>
+          <option value="orange">🟠 Orange</option>
+          <option value="green">🟢 Green</option>
+          <option value="purple">🟣 Purple</option>
+          <option value="teal">🩵 Teal</option>
+        </select>
+      </div>
+      <div class="field" style="grid-column:1/-1">
+        <label>Notes / Remarks</label>
+        <textarea id="op-notes" rows="2" placeholder="Turnaround time, special conditions, rates..."></textarea>
+      </div>
+    </div>
+    <div class="form-foot">
+      <button class="btn btn-ghost" onclick="clearPartnerForm()"><i class="fas fa-redo"></i> Clear</button>
+      <button class="btn btn-purple" id="op-save-btn" onclick="savePartner()"><i class="fas fa-save"></i> Save Partner</button>
+    </div>
+  </div>
+
+  <!-- Partners Grid -->
+  <div style="font-size:13px;font-weight:700;color:var(--gray-600);margin-bottom:12px;display:flex;align-items:center;justify-content:space-between">
+    <span>📋 Saved Partners</span>
+    <span id="op-count" style="font-size:11px;color:var(--gray-400)"></span>
+  </div>
+  <div id="partner-grid" class="partner-grid" style="padding:0"></div>
+  <div id="op-empty" style="display:none;text-align:center;padding:40px;color:var(--gray-400);background:#fff;border-radius:14px">
+    <div style="font-size:2.5rem;margin-bottom:10px">🤝</div>
+    <div style="font-weight:700;margin-bottom:4px">No Partners Added Yet</div>
+    <div style="font-size:12px">Add your first outsource partner above.</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     TAB 5: END OF DAY
+══════════════════════════════════════════════ -->
+<div class="tab-pane" id="pane-eod">
+  <div class="eod-grid" id="eod-stats"></div>
+  <div class="card" style="margin-bottom:16px">
+    <div style="padding:14px 18px;font-weight:700;font-size:14px;border-bottom:1px solid var(--gray-200)">
+      <i class="fas fa-hand-holding-usd" style="color:var(--green)"></i>
+      Payment Collection – இன்றைய Actual Amount
+    </div>
+    <div style="padding:14px 18px" id="eod-collected-box"></div>
+  </div>
+  <div class="card">
+    <div style="padding:14px 18px;font-weight:700;font-size:14px;border-bottom:1px solid var(--gray-200)">
+      <i class="fas fa-exclamation-circle" style="color:var(--orange)"></i>
+      Pending Delivery – Not Yet Delivered
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Receipt #</th><th>Date</th><th>Customer</th><th>Phone</th><th>Device</th><th>Status</th><th>Action</th></tr>
+        </thead>
+        <tbody id="eod-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+      </div><!-- /module-receipts -->
+
+      <!-- ══ MODULE: SPARE PARTS ══ -->
+      <div class="module-pane" id="module-spares">
+        <div class="sp-card" style="padding:14px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:18px">
+          <div style="font-size:12.5px;color:var(--gray-500)">
+            <i class="fas fa-circle-info" style="color:var(--blue-mid)"></i>
+            Spare Parts Tracking — independent data store, role-based access
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-ghost btn-sm" onclick="toggleLang()"><i class="fas fa-language"></i> தமிழ்/EN</button>
+            <button class="btn btn-ghost btn-sm" onclick="exportAllExcel()"><i class="fas fa-file-csv"></i> Export Excel</button>
+            <button class="btn btn-ghost btn-sm" onclick="backupDB()"><i class="fas fa-database"></i> Backup JSON</button>
+          </div>
+        </div>
+        <div id="mainContent"></div>
+      </div><!-- /module-spares -->
+
+    </div><!-- /main -->
+  </div><!-- /content-area -->
+</div><!-- /app-shell -->
+
+<!-- ══ DETAIL MODAL ══ -->
+<div class="modal-bg" id="detail-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modal-title">Receipt Details</h3>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<!-- ══ WA EDITOR MODAL ══ -->
+<div class="modal-bg" id="wa-modal">
+  <div class="modal" style="max-width:470px">
+    <div class="modal-head" style="background:#f0fdf4;border-bottom:1.5px solid #bbf7d0">
+      <div>
+        <h3 id="wa-modal-title" style="color:#15803d">WhatsApp Message</h3>
+        <div style="font-size:11px;color:#16a34a;margin-top:2px">📞 To: <b id="wa-phone-display"></b></div>
+      </div>
+      <button class="modal-close" onclick="closeWAModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div style="background:#fffbeb;border:1.5px solid #fde68a;border-radius:9px;padding:9px 13px;font-size:11px;margin-bottom:10px;line-height:1.8">
+        <b style="color:#92400e">✏️ Message Edit பண்றது எப்படி:</b><br>
+        • கீழே உள்ள box-ல் நேரடியா type பண்ணி மாத்தலாம் &nbsp;• <b>*text*</b> → WhatsApp-ல் <b>Bold</b><br>
+        • Reset → original message-க்கு திரும்பும்
+      </div>
+      <div style="position:relative">
+        <textarea id="wa-textarea" oninput="updateCharCount()"></textarea>
+        <div style="position:absolute;bottom:8px;right:10px;font-size:10px;color:var(--gray-400)" id="wa-char-count">0 chars</div>
+      </div>
+      <div style="display:flex;gap:7px;margin-top:10px;flex-wrap:wrap">
+        <button id="wa-send-btn" class="btn btn-wa" style="flex:1;justify-content:center"><i class="fab fa-whatsapp"></i> Send via WhatsApp</button>
+        <button id="wa-copy-btn" class="btn btn-ghost btn-sm"><i class="fas fa-copy"></i> Copy</button>
+        <button id="wa-reset-btn" class="btn btn-ghost btn-sm"><i class="fas fa-undo"></i> Reset</button>
+      </div>
+      <div style="margin-top:12px;background:var(--blue-light);border-radius:9px;padding:9px 13px;font-size:11px;line-height:1.8;color:var(--blue)">
+        <b>📱 எப்படி அனுப்புவது:</b><br>
+        Mobile: Send → WhatsApp App → ▶ Send &nbsp;|&nbsp; Desktop: Send → WhatsApp Web → ▶ Send<br>
+        Manual: Copy → WhatsApp-ல் paste பண்ணி send பண்ணுங்க
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ QUOTE UPDATE MODAL ══ -->
+<div class="modal-bg" id="q-updateModal">
+  <div class="modal" style="max-width:500px">
+    <div class="modal-head">
+      <h3>📝 Update Quote Status</h3>
+      <button class="modal-close" onclick="closeQModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="q-updateId">
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="field">
+          <label>New Status</label>
+          <select id="q-updateStatus">
+            <option value="pending">⏳ Pending – waiting for main office price</option>
+            <option value="received">📥 Price Received from Main Office</option>
+            <option value="sent">📤 Price Sent to Customer</option>
+            <option value="confirmed">✅ Customer Confirmed – Order Placed</option>
+            <option value="cancelled">❌ Cancelled</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Price Quote (₹)</label>
+          <input type="number" id="q-updatePrice" placeholder="Enter price from main office">
+        </div>
+        <div class="field">
+          <label>📦 Spare Arrival Status</label>
+          <select id="q-spareArrival">
+            <option value="">— Select —</option>
+            <option value="waiting">⏳ Waiting – Main Office-ல் Order பண்ணியிருக்கோம்</option>
+            <option value="ontheway">🚚 On the Way – வருகிறது</option>
+            <option value="arrived">✅ Arrived – கிடைத்துவிட்டது</option>
+          </select>
+        </div>
+        <div class="field" id="q-expectedDateField" style="display:none">
+          <label>📅 Expected Arrival Date</label>
+          <input type="date" id="q-expectedDate" placeholder="Expected date">
+        </div>
+        <div class="field">
+          <label>Remarks</label>
+          <textarea id="q-updateRemarks" rows="2" placeholder="Any note for this update..."></textarea>
+        </div>
+      </div>
+      <!-- WA Preview -->
+      <div id="q-waPreviewSection" style="display:none;margin-top:12px">
+        <div style="display:flex;align-items:center;gap:7px;color:#25d366;font-weight:700;font-size:11px;margin-bottom:7px">💬 WhatsApp Preview</div>
+        <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:9px;padding:12px;font-size:11px;line-height:1.6;white-space:pre-wrap;color:#15803d;font-family:monospace" id="q-waPreviewText"></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;justify-content:flex-end">
+        <button class="btn btn-ghost btn-sm" onclick="closeQModal()">Cancel</button>
+        <button class="btn btn-ghost btn-sm" onclick="previewQWA()">👁 Preview WA</button>
+        <button class="btn btn-wa btn-sm" onclick="openQWA()">📲 Send WhatsApp</button>
+        <button class="btn btn-orange" onclick="saveQuoteUpdate()">💾 Save Update</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PARTNER EDIT MODAL ══ -->
+<div class="modal-bg" id="partner-modal">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-head">
+      <h3 id="pm-title">Partner Details</h3>
+      <button class="modal-close" onclick="closePartnerModal()">×</button>
+    </div>
+    <div class="modal-body" id="pm-body"></div>
+  </div>
+</div>
+
+<!-- ══ PRINT AREA ══ -->
+<div id="print-area">
+  <div class="print-page" id="print-page"></div>
+</div>
+
+<!-- ══ TOAST ══ -->
+<div class="toast" id="toast">
+  <i class="fas fa-check-circle" style="color:#4ade80"></i>
+  <span id="toast-msg"></span>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════
+   SHOP CONFIG
+═══════════════════════════════════════════════════════ */
+const SHOP = {
+  name: "Kayathri Infotech (P) Ltd",
+  addr: "No. 93/1A, Devarpuram Road, Thoothukudi, Tamil Nadu – 628002",
+  phone: "73730 32903",
+  gst: "33AALCK3152B1ZZ"
+};
+
+const STATUS_LIST = ["Pending","In Progress","Done","Delivered"];
+const STATUS_CLASS = {Pending:"badge-pending","In Progress":"badge-progress",Done:"badge-done",Delivered:"badge-delivered"};
+
+/* ═══════════════════════════════════════════════════════
+   FIREBASE CONFIG — Your values paste பண்ணுங்க
+═══════════════════════════════════════════════════════ */
+const FIREBASE_CONFIG = {
+  apiKey:            "PASTE_YOUR_apiKey_HERE",
+  authDomain:        "PASTE_YOUR_authDomain_HERE",
+  projectId:         "PASTE_YOUR_projectId_HERE",
+  storageBucket:     "PASTE_YOUR_storageBucket_HERE",
+  messagingSenderId: "PASTE_YOUR_messagingSenderId_HERE",
+  appId:             "PASTE_YOUR_appId_HERE"
+};
+const FIREBASE_READY = FIREBASE_CONFIG.apiKey !== "PASTE_YOUR_apiKey_HERE";
+
+/* ═══════════════════════════════════════════════════════
+   DATA STORES
+═══════════════════════════════════════════════════════ */
+let receipts = [];
+let quotes = [];
+let qLogs = [];
+let partners = [];
+let db = null;
+
+/* ─ Load / Save Receipts ─ */
+function loadLocal(){
+  try{ receipts = JSON.parse(localStorage.getItem('ki_receipts')||'[]'); }catch(e){ receipts=[]; }
+  updateReceiptNum();
+}
+async function saveReceipts(){
+  localStorage.setItem('ki_receipts', JSON.stringify(receipts));
+  if(FIREBASE_READY && db){
+    try{
+      const batch = db.batch();
+      receipts.forEach(r => batch.set(db.collection('receipts').doc(String(r.id)), r));
+      await batch.commit();
+    }catch(e){ console.warn('Firebase save error:',e); }
+  }
+}
+async function deleteFromDB(id){
+  localStorage.setItem('ki_receipts', JSON.stringify(receipts));
+  if(FIREBASE_READY && db){
+    try{ await db.collection('receipts').doc(String(id)).delete(); }catch(e){}
+  }
+}
+
+/* ─ Load / Save Quotes ─ */
+function loadQuotes(){
+  try{ quotes = JSON.parse(localStorage.getItem('ki_quotes_v1')||'[]'); }catch(e){ quotes=[]; }
+  try{ qLogs = JSON.parse(localStorage.getItem('ki_qlogs_v1')||'[]'); }catch(e){ qLogs=[]; }
+}
+function saveQuotes(){
+  localStorage.setItem('ki_quotes_v1', JSON.stringify(quotes));
+  localStorage.setItem('ki_qlogs_v1', JSON.stringify(qLogs));
+}
+function addQLog(msg){
+  qLogs.unshift({ ts: new Date().toISOString(), msg });
+  if(qLogs.length > 200) qLogs.pop();
+  saveQuotes();
+}
+
+/* ─ Load / Save Partners ─ */
+function loadPartners(){
+  try{ partners = JSON.parse(localStorage.getItem('ki_partners_v1')||'[]'); }catch(e){ partners=[]; }
+}
+function savePartners(){
+  localStorage.setItem('ki_partners_v1', JSON.stringify(partners));
+}
+
+/* ─ Firebase init ─ */
+async function firebaseLoad(){
+  if(FIREBASE_READY && db){
+    try{
+      const snap = await db.collection('receipts').orderBy('id','desc').get();
+      receipts = snap.docs.map(d => d.data());
+      showSyncStatus('🟢 Firebase connected — live sync active');
+    }catch(e){
+      loadLocal();
+      showSyncStatus('🔴 Firebase error — local storage use பண்றோம்');
+    }
+  } else {
+    loadLocal();
+    if(FIREBASE_READY) showSyncStatus('🔴 Firebase init failed — local storage use பண்றோம்');
+    else showSyncStatus('🟡 Local only — Firebase configure பண்ணினா multi-device sync கிடைக்கும்');
+  }
+  refresh();
+  updateReceiptNum();
+}
+
+function showSyncStatus(msg){
+  const el = document.getElementById('sync-status');
+  if(el){ el.textContent = msg; el.style.display='inline'; }
+}
+
+/* ═══════════════════════════════════════════════════════
+   TABS
+═══════════════════════════════════════════════════════ */
+function showTab(t){
+  document.querySelectorAll('#module-receipts .tab-pane').forEach(p=>p.classList.remove('active'));
+  document.getElementById('pane-'+t).classList.add('active');
+  if(t==='list'){ renderTable(); }
+  if(t==='eod'){ renderEOD(); }
+  if(t==='quotes'){ updateQStats(); renderQuoteTable(); renderQPending(); }
+  if(t==='outsource'){ renderPartners(); }
+}
+
+/* ═══════════════════════════════════════════════════════
+   RECEIPT: HELPERS
+═══════════════════════════════════════════════════════ */
+function nextId(){
+  try{
+    const saved = JSON.parse(localStorage.getItem('ki_receipts')||'[]');
+    if(!saved.length) return 1338;
+    return Math.max(...saved.map(r=>Number(r.id)||0)) + 1;
+  }catch(e){ return 1338; }
+}
+function updateReceiptNum(){
+  const el = document.getElementById('receipt-num');
+  if(el) el.textContent = nextId();
+}
+function today(){ return new Date().toISOString().split('T')[0]; }
+function nowTime(){
+  const n=new Date();
+  return n.getHours().toString().padStart(2,'0')+':'+n.getMinutes().toString().padStart(2,'0');
+}
+function fmtTime(t){
+  if(!t) return '';
+  const [h,m]=t.split(':');
+  const hh=parseInt(h); const ampm=hh>=12?'PM':'AM';
+  return ((hh%12)||12)+':'+m+' '+ampm;
+}
+function v(id){ return document.getElementById(id).value.trim(); }
+
+/* ═══════════════════════════════════════════════════════
+   RECEIPT: FORM
+═══════════════════════════════════════════════════════ */
+const _sbEl = document.getElementById('f-serviceby');
+if(_sbEl) _sbEl.addEventListener('change', function(){
+  const field = document.getElementById('outsource-partner-field');
+  if(this.value === 'Outsource'){
+    field.style.display = 'block';
+    populatePartnerDropdown();
+  } else {
+    field.style.display = 'none';
+  }
+});
+
+function populatePartnerDropdown(){
+  const sel = document.getElementById('f-outsource-partner');
+  sel.innerHTML = '<option value="">-- Select Partner --</option>';
+  partners.forEach(p => {
+    const opt = document.createElement('option');
+    opt.value = p.id;
+    opt.textContent = p.name + (p.specialty ? ' (' + p.specialty + ')' : '');
+    sel.appendChild(opt);
+  });
+}
+
+function resetForm(){
+  ['f-name','f-phone','f-brand','f-model','f-serial','f-acc','f-issue','f-amount'].forEach(id=>{
+    document.getElementById(id).value='';
+  });
+  document.getElementById('f-device').value='';
+  document.getElementById('f-serviceby').value='In-House';
+  document.getElementById('outsource-partner-field').style.display='none';
+  document.getElementById('f-date').value=today();
+  document.getElementById('f-time').value=nowTime();
+  updateReceiptNum();
+}
+
+function createReceipt(){
+  const n=v('f-name'), p=v('f-phone'), d=v('f-device'), m=v('f-model'), issue=v('f-issue');
+  if(!n||!p||!d||!m||!issue){ toast('Please fill all required fields (*)', true); return; }
+  const sb = document.getElementById('f-serviceby').value;
+  const opId = document.getElementById('f-outsource-partner').value;
+  const partner = partners.find(x=>x.id==opId);
+  const r={
+    id: nextId(),
+    date: v('f-date')||today(),
+    time: v('f-time')||nowTime(),
+    name: n, phone: p,
+    device: d, brand: v('f-brand')||'—',
+    model: m, serial: v('f-serial')||'N/A',
+    acc: v('f-acc')||'None',
+    issue: issue,
+    amount: parseFloat(v('f-amount'))||0,
+    serviceBy: sb,
+    outsourcePartner: partner ? partner.name : '',
+    outsourcePartnerId: opId || '',
+    status: 'Pending',
+    createdAt: Date.now()
+  };
+  receipts.unshift(r);
+  saveReceipts(); refresh();
+  toast(`Receipt #${r.id} saved!`);
+  resetForm();
+  setTimeout(()=>printReceipt(r), 400);
+}
+
+/* ═══════════════════════════════════════════════════════
+   RECEIPT: PRINT (A4 portrait → 2 x A5)
+═══════════════════════════════════════════════════════ */
+function printReceipt(r){
+  document.getElementById('print-page').innerHTML = receiptHTML(r,'CUSTOMER COPY') + receiptHTML(r,'SHOP COPY');
+  setTimeout(()=>window.print(), 300);
+}
+
+function receiptHTML(r, copy){
+  const dt = new Date(r.date).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+  const tm = r.time ? fmtTime(r.time) : '';
+  const amt = (r.amount||0).toLocaleString('en-IN');
+  const sbLabel = (r.serviceBy||'In-House')==='Outsource'
+    ? `🔄 Outsource${r.outsourcePartner?' – '+r.outsourcePartner:''}`
+    : '🏠 In-House';
+  return `
+<div class="receipt">
+  <div class="r-head">
+    <div class="r-shop">${SHOP.name}</div>
+    <div class="r-addr">${SHOP.addr}</div>
+    <div class="r-addr">Ph: ${SHOP.phone} &nbsp;|&nbsp; GST: ${SHOP.gst}</div>
+    <div class="r-title">SERVICE RECEIPT</div>
+  </div>
+  <div class="r-row">
+    <div><div class="r-label">Receipt No</div><div class="r-num">#${r.id}</div></div>
+    <div style="text-align:right"><div class="r-label">Date &amp; Time</div><div style="font-size:11.5px;font-weight:600">${dt}${tm?' · '+tm:''}</div></div>
+  </div>
+  <div class="r-row" style="margin-bottom:5px">
+    <div style="width:48%"><div class="r-label">Customer</div><div class="r-val">${r.name}</div><div style="font-size:10px">${r.phone}</div></div>
+    <div style="width:48%"><div class="r-label">Device</div><div class="r-val">${r.device} · ${r.brand}</div><div style="font-size:10px">${r.model} · S/N: ${r.serial}</div></div>
+  </div>
+  <div class="r-section"><div class="r-label">Accessories</div><div class="r-box">${r.acc}</div></div>
+  <div class="r-section"><div class="r-label">Problem / Complaint</div><div class="r-box r-complaint">${r.issue}</div></div>
+  ${copy==='SHOP COPY' ? `<div class="r-section"><div class="r-label">Service By</div><span class="r-serviceby">${sbLabel}</span></div>` : ''}
+  <hr class="r-divider">
+  <div class="r-row" style="align-items:center;margin-bottom:4px">
+    <div><div class="r-label">Approximate Amount</div><div class="r-amount">₹${amt}</div></div>
+  </div>
+  <div class="r-tc"><b>Terms &amp; Conditions:</b><br>
+  1. We are not responsible for data loss. Backup before handover.<br>
+  2. Diagnostic fee min ₹500 applicable. Cost estimated after inspection.<br>
+  3. Device held 30 days after completion notice. 30 days labor warranty.<br>
+  4. Advance non-refundable.</div>
+  <div class="r-signs">
+    <div class="r-sign"><div class="r-sign-line"></div>Customer Sign</div>
+    <div class="r-sign"><div class="r-sign-line"></div>Service Engineer Sign</div>
+  </div>
+  <div class="r-copy">${copy}</div>
+</div>`;
+}
+
+/* ═══════════════════════════════════════════════════════
+   RECEIPT: WHATSAPP
+═══════════════════════════════════════════════════════ */
+function buildReceivedMsg(r){
+  const tm = r.time ? fmtTime(r.time) : '';
+  const dt = new Date(r.date).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+  const sb = (r.serviceBy||'In-House')==='Outsource' ? (r.outsourcePartner ? `🔄 Outsource (${r.outsourcePartner})` : '🔄 Outsource') : '🏠 In-House';
+  return `*Kayathri Infotech (P) Ltd*\n*Service Receipt – #${r.id}*\n\nDear ${r.name},\n\nஉங்கள் device-ஐ நாங்கள் பெற்றுக்கொண்டோம். நன்றி! 🙏\n\n📅 Date: ${dt}${tm?' · ⏰ '+tm:''}\n📱 Device: ${r.device} – ${r.brand} ${r.model}\n🔧 Problem: ${r.issue}\n💰 Approx. Amount: ₹${(r.amount||0).toLocaleString('en-IN')}\n🧾 Receipt No: #${r.id}\n🔧 Service: ${sb}\n\nRepair முடிந்தவுடன் தெரிவிக்கிறோம்.\n\n📞 ${SHOP.phone}\n📍 ${SHOP.addr}`;
+}
+function buildDeliveryMsg(r){
+  return `*Kayathri Infotech (P) Ltd*\n\nDear ${r.name},\n\nஉங்கள் device ready ஆகிவிட்டது! ✅\n\n📱 Device: ${r.device} – ${r.brand} ${r.model}\n🧾 Receipt No: #${r.id}\n💰 Amount: ₹${(r.amount||0).toLocaleString('en-IN')}\n\nகடையில் வந்து device எடுத்துக்கொள்ளுங்கள்.\n🕐 நேரம்: காலை 9:30 – இரவு 7:30\n\n📞 ${SHOP.phone}\n📍 ${SHOP.addr}`;
+}
+
+function openWAEditor(r, type){
+  const msg = type==='received' ? buildReceivedMsg(r) : buildDeliveryMsg(r);
+  const title = type==='received' ? '📩 Item Received Message' : '✅ Ready for Delivery Message';
+  document.getElementById('wa-modal-title').textContent = title;
+  document.getElementById('wa-phone-display').textContent = r.phone;
+  document.getElementById('wa-textarea').value = msg;
+  document.getElementById('wa-char-count').textContent = msg.length+' chars';
+  document.getElementById('wa-send-btn').onclick = ()=>{
+    const edited = document.getElementById('wa-textarea').value;
+    const num = r.phone.replace(/\D/g,'');
+    const full = num.length===10 ? '91'+num : num;
+    window.open(`https://wa.me/${full}?text=${encodeURIComponent(edited)}`, '_blank');
+    closeWAModal();
+  };
+  document.getElementById('wa-copy-btn').onclick = ()=>{
+    navigator.clipboard.writeText(document.getElementById('wa-textarea').value)
+      .then(()=>toast('Message copied!'))
+      .catch(()=>toast('Copy failed',true));
+  };
+  document.getElementById('wa-reset-btn').onclick = ()=>{
+    document.getElementById('wa-textarea').value = msg;
+    updateCharCount();
+  };
+  document.getElementById('wa-modal').classList.add('open');
+}
+function closeWAModal(){ document.getElementById('wa-modal').classList.remove('open'); }
+const _wam=document.getElementById('wa-modal');
+if(_wam) _wam.addEventListener('click',function(e){ if(e.target===this) closeWAModal(); });
+function updateCharCount(){
+  document.getElementById('wa-char-count').textContent = document.getElementById('wa-textarea').value.length+' chars';
+}
+function waDelivery(r){ openWAEditor(r,'delivery'); }
+
+/* ═══════════════════════════════════════════════════════
+   RECEIPT: TABLE
+═══════════════════════════════════════════════════════ */
+function renderTable(){
+  const q = document.getElementById('search-inp').value.toLowerCase();
+  const st = document.getElementById('filter-status').value;
+  const df = document.getElementById('filter-date').value;
+  const sb = document.getElementById('filter-serviceby').value;
+  const todayStr = today();
+  const weekAgo = new Date(Date.now()-7*864e5).toISOString().split('T')[0];
+
+  let rows = receipts.filter(r=>{
+    if(q && ![r.name,r.phone,String(r.id),r.device,r.brand].join(' ').toLowerCase().includes(q)) return false;
+    if(st && r.status!==st) return false;
+    if(df==='today' && r.date!==todayStr) return false;
+    if(df==='week' && r.date<weekAgo) return false;
+    if(sb && (r.serviceBy||'In-House')!==sb) return false;
+    return true;
+  });
+
+  const tbody = document.getElementById('tbody');
+  tbody.innerHTML = rows.length ? '' : `<tr><td colspan="9" style="text-align:center;padding:36px;color:var(--gray-400)">No receipts found</td></tr>`;
+
+  rows.forEach(r=>{
+    const dt = new Date(r.date).toLocaleDateString('en-IN',{day:'2-digit',month:'short'});
+    const tm = r.time ? fmtTime(r.time) : '';
+    const isOut = (r.serviceBy||'In-House')==='Outsource';
+    const tr = document.createElement('tr');
+    if(r.status==='Pending') tr.classList.add('pending-row');
+    tr.innerHTML=`
+      <td class="td-mono">#${r.id}</td>
+      <td>${dt}${tm?'<br><span style="font-size:10px;color:var(--gray-400)">'+tm+'</span>':''}</td>
+      <td style="font-weight:600">${r.name}</td>
+      <td style="color:var(--gray-600)">${r.phone}</td>
+      <td><span style="background:var(--gray-100);border-radius:6px;padding:2px 7px;font-size:11px">${r.device}</span></td>
+      <td style="font-weight:700">₹${(r.amount||0).toLocaleString('en-IN')}</td>
+      <td><span style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;background:${isOut?'#fef3c7':'#eff6ff'};color:${isOut?'#92400e':'#1d4ed8'}">${isOut?'🔄':'🏠'} ${r.serviceBy||'In-House'}${isOut&&r.outsourcePartner?'<br><span style="font-size:9px;opacity:.8">'+r.outsourcePartner+'</span>':''}</span></td>
+      <td><span class="badge ${STATUS_CLASS[r.status]||''}">${r.status}</span></td>
+      <td><div class="actions-cell">
+        <button class="btn btn-ghost btn-sm" onclick="openDetail(${r.id});event.stopPropagation()"><i class="fas fa-eye"></i></button>
+        <button class="btn btn-ghost btn-sm" onclick="printReceipt(receipts.find(x=>x.id===${r.id}));event.stopPropagation()"><i class="fas fa-print"></i></button>
+        <button class="btn btn-wa btn-sm" onclick="waDelivery(receipts.find(x=>x.id===${r.id}));event.stopPropagation()" title="Send WhatsApp"><i class="fab fa-whatsapp"></i></button>
+      </div></td>`;
+    tbody.appendChild(tr);
+  });
+  document.getElementById('res-count').textContent = rows.length;
+}
+
+/* ═══════════════════════════════════════════════════════
+   RECEIPT: DETAIL MODAL
+═══════════════════════════════════════════════════════ */
+function openDetail(id){
+  const r = receipts.find(x=>x.id===id);
+  if(!r) return;
+  document.getElementById('modal-title').textContent = `Receipt #${r.id} – ${r.name}`;
+  const dt = new Date(r.date).toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'});
+  const isOut = (r.serviceBy||'In-House')==='Outsource';
+  const statusBtns = STATUS_LIST.map(s=>
+    `<button class="btn btn-sm ${r.status===s?'btn-primary':'btn-ghost'}" onclick="changeStatus(${r.id},'${s}')">${s}</button>`
+  ).join('');
+  document.getElementById('modal-body').innerHTML=`
+    <div class="detail-row"><div class="dk">Date &amp; Time</div><div class="dv">${dt}${r.time?' · ⏰ '+fmtTime(r.time):''}</div></div>
+    <div class="detail-row"><div class="dk">Customer</div><div class="dv">${r.name}</div></div>
+    <div class="detail-row"><div class="dk">Phone</div><div class="dv">${r.phone}</div></div>
+    <div class="detail-row"><div class="dk">Device</div><div class="dv">${r.device} · ${r.brand} · ${r.model}</div></div>
+    <div class="detail-row"><div class="dk">Serial No</div><div class="dv">${r.serial}</div></div>
+    <div class="detail-row"><div class="dk">Accessories</div><div class="dv">${r.acc}</div></div>
+    <div class="detail-row"><div class="dk">Service By</div><div class="dv"><span style="display:inline-flex;align-items:center;gap:5px;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:700;background:${isOut?'#fef3c7':'#eff6ff'};color:${isOut?'#92400e':'#1d4ed8'}">${isOut?'🔄 Outsource':'🏠 In-House'}${isOut&&r.outsourcePartner?' – '+r.outsourcePartner:''}</span></div></div>
+    <div class="detail-row"><div class="dk">Problem</div><div class="dv">${r.issue}</div></div>
+    <div class="detail-row"><div class="dk">Amount</div><div class="dv" style="font-weight:700;font-size:15px">₹${(r.amount||0).toLocaleString('en-IN')}</div></div>
+    <hr class="section-divider">
+    <div style="font-size:10px;font-weight:700;color:var(--gray-400);margin-bottom:7px;text-transform:uppercase;letter-spacing:.06em">Update Status</div>
+    <div class="status-btns">${statusBtns}</div>
+    <div style="margin-top:10px">
+      <div style="font-size:10px;font-weight:700;color:var(--gray-400);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Change Service By</div>
+      <div style="display:flex;gap:7px">
+        <button class="btn btn-sm ${!isOut?'btn-primary':'btn-ghost'}" onclick="changeServiceBy(${r.id},'In-House')">🏠 In-House</button>
+        <button class="btn btn-sm ${isOut?'btn-primary':'btn-ghost'}" onclick="changeServiceBy(${r.id},'Outsource')">🔄 Outsource</button>
+      </div>
+    </div>
+    <hr class="section-divider">
+    <div style="font-size:10px;font-weight:700;color:var(--gray-400);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">WhatsApp Messages</div>
+    <div style="display:flex;gap:7px;flex-wrap:wrap">
+      <button class="btn btn-wa btn-sm" onclick="openWAEditor(receipts.find(x=>x.id===${r.id}),'received')"><i class="fab fa-whatsapp"></i> Item Received</button>
+      <button class="btn btn-wa btn-sm" onclick="openWAEditor(receipts.find(x=>x.id===${r.id}),'delivery')"><i class="fab fa-whatsapp"></i> Ready for Delivery</button>
+    </div>
+    <hr class="section-divider">
+    <div style="display:flex;gap:7px;flex-wrap:wrap">
+      <button class="btn btn-ghost btn-sm" onclick="printReceipt(receipts.find(x=>x.id===${r.id}))"><i class="fas fa-print"></i> Reprint</button>
+      <button class="btn btn-sm" style="background:#fee2e2;color:#dc2626;border:none" onclick="deleteReceipt(${r.id})"><i class="fas fa-trash"></i> Delete</button>
+    </div>`;
+  document.getElementById('detail-modal').classList.add('open');
+}
+function closeModal(){ document.getElementById('detail-modal').classList.remove('open'); }
+const _dm=document.getElementById('detail-modal');
+if(_dm) _dm.addEventListener('click',function(e){ if(e.target===this) closeModal(); });
+
+function changeStatus(id, st){
+  const r = receipts.find(x=>x.id===id);
+  if(!r) return;
+  r.status = st;
+  if(st==='Delivered') r.deliveredAt = Date.now();
+  saveReceipts(); refresh();
+  openDetail(id);
+  toast(`Status: ${st}`);
+}
+function changeServiceBy(id, val){
+  const r = receipts.find(x=>x.id===id);
+  if(!r) return;
+  r.serviceBy = val;
+  saveReceipts(); refresh();
+  openDetail(id);
+  toast('Service By: ' + val);
+}
+function deleteReceipt(id){
+  if(!confirm('Delete this receipt?')) return;
+  receipts = receipts.filter(r=>r.id!==id);
+  deleteFromDB(id);
+  refresh(); closeModal();
+  toast('Receipt deleted');
+}
+
+/* ═══════════════════════════════════════════════════════
+   RECEIPT: EOD
+═══════════════════════════════════════════════════════ */
+function renderEOD(){
+  const todayStr = today();
+  const todayR = receipts.filter(r=>r.date===todayStr);
+  const pending = receipts.filter(r=>r.status!=='Delivered');
+  const done = receipts.filter(r=>r.status==='Done');
+  const delivered = receipts.filter(r=>r.status==='Delivered'&&r.deliveredAt&&r.deliveredAt>new Date().setHours(0,0,0,0));
+  const outsource = receipts.filter(r=>(r.serviceBy||'In-House')==='Outsource'&&r.status!=='Delivered');
+  const inhouse = receipts.filter(r=>(r.serviceBy||'In-House')==='In-House'&&r.status!=='Delivered');
+  const todayVal = todayR.reduce((a,r)=>a+(r.amount||0),0);
+
+  // Load saved collected amount for today
+  let collectedData = {};
+  try{ collectedData = JSON.parse(localStorage.getItem('ki_collected')||'{}'); }catch(e){}
+  const savedCollected = collectedData[todayStr] !== undefined ? collectedData[todayStr] : '';
+
+  document.getElementById('eod-stats').innerHTML=`
+    <div class="stat-box"><div class="stat-num" style="color:var(--blue)">${todayR.length}</div><div class="stat-label">Today Received</div></div>
+    <div class="stat-box"><div class="stat-num" style="color:var(--orange)">${pending.length}</div><div class="stat-label">Pending Delivery</div></div>
+    <div class="stat-box"><div class="stat-num" style="color:var(--green)">${done.length}</div><div class="stat-label">Ready / Done</div></div>
+    <div class="stat-box"><div class="stat-num" style="color:var(--gray-600)">${delivered.length}</div><div class="stat-label">Delivered Today</div></div>
+    <div class="stat-box"><div class="stat-num" style="color:var(--blue)">₹${todayVal.toLocaleString('en-IN')}</div><div class="stat-label">Today's Est. Value</div></div>
+    <div class="stat-box" style="cursor:pointer;border:2px solid ${savedCollected!==''?'var(--green)':'var(--gray-200)'}" onclick="focusCollected()">
+      <div class="stat-num" style="color:var(--green)">${savedCollected!==''?'₹'+Number(savedCollected).toLocaleString('en-IN'):'—'}</div>
+      <div class="stat-label">Collected ✏️</div>
+    </div>
+    <div class="stat-box"><div class="stat-num" style="color:#92400e">${outsource.length}</div><div class="stat-label">Outsource Pending</div></div>
+    <div class="stat-box"><div class="stat-num" style="color:#1d4ed8">${inhouse.length}</div><div class="stat-label">In-House Pending</div></div>`;
+
+  // Render collected amount edit box
+  document.getElementById('eod-collected-box').innerHTML=`
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <div style="font-size:13px;font-weight:700;color:var(--gray-800)">💰 இன்று Collect ஆன தொகை (Actual)</div>
+      <div style="font-size:11px;color:var(--gray-400)">${new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}</div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap">
+      <div style="position:relative;flex:1;min-width:160px">
+        <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);font-weight:700;color:var(--green);font-size:15px">₹</span>
+        <input id="eod-collected-inp" type="number" value="${savedCollected}" placeholder="0" step="1"
+          style="width:100%;border:2px solid var(--green);border-radius:11px;padding:10px 13px 10px 28px;font-size:18px;font-weight:700;font-family:'JetBrains Mono',monospace;outline:none;color:var(--green)">
+      </div>
+      <button class="btn btn-green" onclick="saveCollected()"><i class="fas fa-save"></i> Save</button>
+      <button class="btn btn-ghost btn-sm" onclick="clearCollected()">Clear</button>
+      ${savedCollected!==''?`<span style="font-size:11px;color:var(--green);font-weight:700">✅ Saved: ₹${Number(savedCollected).toLocaleString('en-IN')}</span>`:''}
+    </div>
+    <div style="margin-top:8px;font-size:11px;color:var(--gray-400)">
+      Est. Value: ₹${todayVal.toLocaleString('en-IN')} (Receipt-ல் உள்ள amount) &nbsp;|&nbsp; 
+      ${savedCollected!==''?`Difference: <b style="color:${Number(savedCollected)>=todayVal?'var(--green)':'var(--orange)'}">₹${(Number(savedCollected)-todayVal).toLocaleString('en-IN')}</b>`:'Actual amount enter பண்ணுங்க'}
+    </div>`;
+
+  const tbody = document.getElementById('eod-tbody');
+  const notDel = receipts.filter(r=>r.status!=='Delivered');
+  tbody.innerHTML = notDel.length ? '' : `<tr><td colspan="7" style="text-align:center;padding:28px;color:var(--gray-400)">✅ All items delivered!</td></tr>`;
+  notDel.forEach(r=>{
+    const dt = new Date(r.date).toLocaleDateString('en-IN',{day:'2-digit',month:'short'});
+    const isOut = (r.serviceBy||'In-House')==='Outsource';
+    const tr = document.createElement('tr');
+    if(r.status==='Pending') tr.classList.add('pending-row');
+    tr.innerHTML=`
+      <td class="td-mono">#${r.id}</td>
+      <td>${dt}</td>
+      <td style="font-weight:600">${r.name}</td>
+      <td>${r.phone}</td>
+      <td>${r.device} – ${r.brand}</td>
+      <td><span style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:9px;background:${isOut?'#fef3c7':'#eff6ff'};color:${isOut?'#92400e':'#1d4ed8'}">${isOut?'🔄':'🏠'} ${r.serviceBy||'In-House'}</span> <span class="badge ${STATUS_CLASS[r.status]||''}">${r.status}</span></td>
+      <td><div class="actions-cell">
+        <button class="btn btn-green btn-sm" onclick="changeStatus(${r.id},'Delivered');renderEOD()">Mark Delivered</button>
+        <button class="btn btn-wa btn-sm" onclick="waDelivery(receipts.find(x=>x.id===${r.id}))"><i class="fab fa-whatsapp"></i></button>
+      </div></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function focusCollected(){
+  const inp = document.getElementById('eod-collected-inp');
+  if(inp){ inp.focus(); inp.select(); }
+}
+function saveCollected(){
+  const inp = document.getElementById('eod-collected-inp');
+  const val = inp ? inp.value.trim() : '';
+  const todayStr = today();
+  let collectedData = {};
+  try{ collectedData = JSON.parse(localStorage.getItem('ki_collected')||'{}'); }catch(e){}
+  collectedData[todayStr] = val === '' ? '' : parseFloat(val)||0;
+  localStorage.setItem('ki_collected', JSON.stringify(collectedData));
+  toast('💰 Collected amount saved!');
+  renderEOD();
+}
+function clearCollected(){
+  const todayStr = today();
+  let collectedData = {};
+  try{ collectedData = JSON.parse(localStorage.getItem('ki_collected')||'{}'); }catch(e){}
+  delete collectedData[todayStr];
+  localStorage.setItem('ki_collected', JSON.stringify(collectedData));
+  toast('Collected amount cleared.');
+  renderEOD();
+}
+
+/* ═══════════════════════════════════════════════════════
+   RECEIPT: EXPORT / IMPORT
+═══════════════════════════════════════════════════════ */
+function exportReceiptsData(){
+  if(!receipts.length){ toast('No receipts to export',true); return; }
+  const a=document.createElement('a');
+  a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(receipts,null,2));
+  a.download=`kayathri-receipts-${today()}.json`;
+  a.click();
+  toast('Receipts exported!');
+}
+function importReceiptsJSON(event){
+  const file = event.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e){
+    try{
+      let imported = JSON.parse(e.target.result);
+      if(!Array.isArray(imported)||!imported.length){ toast('Invalid JSON file',true); return; }
+      const normalized = imported.map(r=>({
+        id:r.id, date:r.date||'', time:r.time||'',
+        name:r.customerName||r.name||'', phone:r.phone||'',
+        device:r.deviceType||r.device||'', brand:r.brand||'—',
+        model:r.model||'—', serial:r.serial||'N/A',
+        acc:r.accessories||r.acc||'None', issue:r.issue||'',
+        amount:parseFloat(r.amount)||0, status:r.status||'Pending',
+        serviceBy:r.serviceBy||'In-House',
+        outsourcePartner:r.outsourcePartner||'',
+        createdAt:r.createdAt||0
+      }));
+      const existingIds = new Set(receipts.map(r=>r.id));
+      let newCount=0;
+      normalized.forEach(r=>{ if(!existingIds.has(r.id)){ receipts.push(r); newCount++; } });
+      receipts.sort((a,b)=>b.id-a.id);
+      saveReceipts(); refresh(); renderTable();
+      toast(`✅ ${newCount} new receipts imported!`);
+    }catch(err){ toast('JSON read error: '+err.message,true); }
+    event.target.value='';
+  };
+  reader.readAsText(file,'UTF-8');
+}
+
+/* ═══════════════════════════════════════════════════════
+   REFRESH
+═══════════════════════════════════════════════════════ */
+function refresh(){
+  const t = receipts.filter(r=>r.date===today()).length;
+  document.getElementById('today-badge').textContent = `${t} today`;
+  updateReceiptNum();
+}
+
+/* ═══════════════════════════════════════════════════════
+   PRICE QUOTES MODULE
+═══════════════════════════════════════════════════════ */
+function switchQTab(tab){
+  document.querySelectorAll('.q-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.q-section').forEach(s=>s.classList.remove('active'));
+  const tabs = ['qnew','qtrack','qpending','qlog'];
+  document.querySelectorAll('.q-tab')[tabs.indexOf(tab)].classList.add('active');
+  document.getElementById('qsec-'+tab).classList.add('active');
+  if(tab==='qtrack') renderQuoteTable();
+  if(tab==='qpending') renderQPending();
+  if(tab==='qlog') renderQLog();
+  updateQStats();
+}
+
+function updateQStats(){
+  const total=quotes.length, pending=quotes.filter(q=>q.status==='pending').length,
+    received=quotes.filter(q=>q.status==='received').length,
+    sent=quotes.filter(q=>q.status==='sent').length,
+    confirmed=quotes.filter(q=>q.status==='confirmed').length;
+  document.getElementById('q-stats-bar').innerHTML=`
+    <div class="q-stat-pill"><div class="q-stat-dot" style="background:#94a3b8"></div>Total: <b>${total}</b></div>
+    <div class="q-stat-pill"><div class="q-stat-dot" style="background:#ca8a04"></div>Pending: <b>${pending}</b></div>
+    <div class="q-stat-pill"><div class="q-stat-dot" style="background:#1d4ed8"></div>Received: <b>${received}</b></div>
+    <div class="q-stat-pill"><div class="q-stat-dot" style="background:#16a34a"></div>Sent: <b>${sent}</b></div>
+    <div class="q-stat-pill"><div class="q-stat-dot" style="background:#ea580c"></div>Confirmed: <b>${confirmed}</b></div>`;
+}
+
+function addQuote(){
+  const jobNo=document.getElementById('q-jobNo').value.trim();
+  const custName=document.getElementById('q-custName').value.trim();
+  const spare=document.getElementById('q-spare').value.trim();
+  if(!jobNo||!custName||!spare){ toast('Job No., Customer Name, Spare Part fill பண்ணுங்க.',true); return; }
+  const q={
+    id:Date.now(),
+    jobNo, custName,
+    custMobile:document.getElementById('q-custMobile').value.trim(),
+    device:document.getElementById('q-device').value.trim(),
+    spare,
+    staff:document.getElementById('q-staff').value.trim(),
+    requestedOn:document.getElementById('q-reqOn').value||new Date().toISOString(),
+    priority:document.getElementById('q-priority').value,
+    notes:document.getElementById('q-notes').value.trim(),
+    status:'pending', price:'', updatedOn:'', remarks:''
+  };
+  quotes.unshift(q);
+  saveQuotes();
+  addQLog(`New quote: ${jobNo} – ${spare} (by ${q.staff||'unknown'})`);
+  toast('Quote request added!');
+  clearQuoteForm();
+  updateQStats();
+}
+
+function clearQuoteForm(){
+  ['q-jobNo','q-custName','q-custMobile','q-device','q-spare','q-staff','q-notes'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('q-reqOn').value='';
+  document.getElementById('q-priority').value='normal';
+}
+
+function qArrivalBadge(s, expDate){
+  if(!s) return '<span style="color:var(--gray-400);font-size:10px">—</span>';
+  const map={
+    waiting:['#fef9c3','#a16207','⏳ Waiting'],
+    ontheway:['#dbeafe','#1d4ed8','🚚 On the Way'],
+    arrived:['#dcfce7','#15803d','✅ Arrived']
+  };
+  const [bg,color,label]=map[s]||['#f1f5f9','#475569',s];
+  const dateStr = expDate && s!=='arrived' ? `<br><span style="font-size:9px;color:${color};opacity:.8">Exp: ${new Date(expDate).toLocaleDateString('en-IN',{day:'2-digit',month:'short'})}</span>` : '';
+  return `<span style="display:inline-block;padding:2px 7px;border-radius:8px;font-size:10px;font-weight:700;background:${bg};color:${color}">${label}${dateStr}</span>`;
+}
+
+function qStatusBadge(s){
+  const map={
+    pending:['badge-q-pending','⏳ Pending'],
+    received:['badge-received','📥 Price Received'],
+    sent:['badge-sent','📤 Sent to Client'],
+    confirmed:['badge-confirmed','✅ Confirmed'],
+    cancelled:['badge-cancelled','❌ Cancelled']
+  };
+  const [cls,label]=map[s]||['badge-q-pending',s];
+  return `<span class="badge ${cls}">${label}</span>`;
+}
+
+function qWaitingLabel(ts, status){
+  if(['confirmed','cancelled'].includes(status)) return '<span class="ok">Done</span>';
+  const hrs=Math.floor((Date.now()-new Date(ts))/3600000);
+  const label=hrs<1?'Just now':hrs<24?`${hrs}h ago`:`${Math.floor(hrs/24)}d ${hrs%24}h`;
+  if(hrs>=48) return `<span class="overdue">🔴 ${label}</span>`;
+  if(hrs>=24) return `<span class="warning">⚠ ${label}</span>`;
+  return `<span class="ok">${label}</span>`;
+}
+
+function renderQuoteTable(){
+  const search=(document.getElementById('q-search').value||'').toLowerCase();
+  const sf=document.getElementById('q-statusFilter').value;
+  const pf=document.getElementById('q-priorityFilter').value;
+  let filtered=quotes.filter(q=>{
+    const m=!search||[q.jobNo,q.custName,q.spare,q.device,q.staff].join(' ').toLowerCase().includes(search);
+    return m&&(!sf||q.status===sf)&&(!pf||q.priority===pf);
+  });
+  document.getElementById('q-filterCount').textContent=`${filtered.length} of ${quotes.length}`;
+  const tbody=document.getElementById('q-tableBody');
+  tbody.innerHTML='';
+  document.getElementById('q-empty').style.display=filtered.length?'none':'block';
+  filtered.forEach((q,i)=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td style="color:var(--gray-400);font-size:11px">${filtered.length-i}</td>
+      <td><b>${q.jobNo}</b>${q.priority==='urgent'?' 🔴':''}</td>
+      <td>${q.custName}<br><span style="color:var(--gray-400);font-size:10px">${q.custMobile||''}</span></td>
+      <td style="color:var(--gray-400)">${q.device||'–'}</td>
+      <td>${q.spare}</td>
+      <td>${q.staff||'–'}</td>
+      <td>${qStatusBadge(q.status)}</td>
+      <td>${qArrivalBadge(q.spareArrival||'', q.expectedDate||'')}</td>
+      <td>${qWaitingLabel(q.requestedOn,q.status)}</td>
+      <td><div class="actions-cell">
+        <button class="btn btn-orange btn-sm" onclick="openQUpdate(${q.id})">Update</button>
+        <button class="btn btn-ghost btn-sm" onclick="deleteQuote(${q.id})">🗑</button>
+      </div></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function renderQPending(){
+  const pending=quotes.filter(q=>['pending','received'].includes(q.status));
+  const tbody=document.getElementById('q-pendingBody');
+  tbody.innerHTML='';
+  document.getElementById('q-emptyPending').style.display=pending.length?'none':'block';
+  pending.forEach((q,i)=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td style="color:var(--gray-400);font-size:11px">${i+1}</td>
+      <td><b>${q.jobNo}</b>${q.priority==='urgent'?' 🔴':''}</td>
+      <td>${q.custName}<br><span style="color:var(--gray-400);font-size:10px">${q.custMobile||''}</span></td>
+      <td>${q.spare}</td>
+      <td>${q.staff||'–'}</td>
+      <td>${qWaitingLabel(q.requestedOn,q.status)}</td>
+      <td>${qStatusBadge(q.status)}</td>
+      <td><div class="actions-cell">
+        <button class="btn btn-orange btn-sm" onclick="openQUpdate(${q.id})">Update</button>
+        <button class="btn btn-wa btn-sm" onclick="remindQWA(${q.id})">📲 Remind</button>
+      </div></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function renderQLog(){
+  const el=document.getElementById('q-activityLog');
+  el.innerHTML='';
+  document.getElementById('q-emptyLog').style.display=qLogs.length?'none':'block';
+  qLogs.slice(0,100).forEach(l=>{
+    const d=new Date(l.ts);
+    el.innerHTML+=`<div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-time">${d.toLocaleDateString('en-IN')} ${d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</div>
+      <div style="font-size:11px;color:var(--gray-800)">${l.msg}</div>
+    </div>`;
+  });
+}
+
+/* ── Quote: Update Modal ── */
+function openQUpdate(id){
+  const q=quotes.find(x=>x.id===id);
+  if(!q) return;
+  document.getElementById('q-updateId').value=id;
+  document.getElementById('q-updateStatus').value=q.status;
+  document.getElementById('q-updatePrice').value=q.price||'';
+  document.getElementById('q-spareArrival').value=q.spareArrival||'';
+  document.getElementById('q-expectedDate').value=q.expectedDate||'';
+  const showDate = ['waiting','ontheway'].includes(q.spareArrival||'');
+  document.getElementById('q-expectedDateField').style.display = showDate ? 'block' : 'none';
+  document.getElementById('q-updateRemarks').value='';
+  document.getElementById('q-waPreviewSection').style.display='none';
+  document.getElementById('q-updateModal').classList.add('open');
+}
+function closeQModal(){ document.getElementById('q-updateModal').classList.remove('open'); }
+const _qm=document.getElementById('q-updateModal');
+if(_qm) _qm.addEventListener('click',function(e){ if(e.target===this) closeQModal(); });
+const _saEl=document.getElementById('q-spareArrival');
+if(_saEl) _saEl.addEventListener('change',function(){
+  const showDate = ['waiting','ontheway'].includes(this.value);
+  document.getElementById('q-expectedDateField').style.display = showDate ? 'block' : 'none';
+});
+
+function saveQuoteUpdate(){
+  const id=+document.getElementById('q-updateId').value;
+  const status=document.getElementById('q-updateStatus').value;
+  const price=document.getElementById('q-updatePrice').value;
+  const remarks=document.getElementById('q-updateRemarks').value.trim();
+  const spareArrival=document.getElementById('q-spareArrival').value;
+  const expectedDate=document.getElementById('q-expectedDate').value;
+  const q=quotes.find(x=>x.id===id);
+  if(!q) return;
+  const old=q.status;
+  q.status=status; q.price=price; q.updatedOn=new Date().toISOString();
+  q.spareArrival=spareArrival; q.expectedDate=expectedDate;
+  if(remarks) q.remarks=remarks;
+  saveQuotes();
+  const arrLabel = spareArrival==='waiting'?'⏳ Waiting':spareArrival==='ontheway'?'🚚 On the Way':spareArrival==='arrived'?'✅ Arrived':'';
+  addQLog(`[${q.jobNo}] Status: ${old} → ${status}${price?' | Price: ₹'+price:''}${arrLabel?' | Spare: '+arrLabel:''}${remarks?' | Note: '+remarks:''}`);
+  toast('Quote updated!');
+  closeQModal();
+  renderQuoteTable(); renderQPending(); updateQStats();
+}
+
+function buildQWAMsg(q,type='price'){
+  const now=new Date().toLocaleString('en-IN');
+  if(type==='price'){
+    return `*Kayathri Infotech (P) Ltd*\n📋 Job No: ${q.jobNo}\n👤 Customer: ${q.custName}\n📱 Device: ${q.device||q.spare}\n🔧 Spare / Service: ${q.spare}\n💰 Price Quote: ₹${q.price||'__________'}\n📅 Date: ${now}\n\nRepair proceed பண்ண confirm பண்ணுங்களா?\n\n_Kayathri Infotech – Thoothukudi_`;
+  }
+  return `*Kayathri Infotech – Price Reminder*\nHi, price quote காத்திருக்கோம்:\n📋 Job: ${q.jobNo} | ${q.spare}\n🕐 Requested: ${new Date(q.requestedOn).toLocaleString('en-IN')}\nPlease send the price soon.\n_Thank you_`;
+}
+
+function previewQWA(){
+  const id=+document.getElementById('q-updateId').value;
+  const q=quotes.find(x=>x.id===id);
+  if(!q) return;
+  const price=document.getElementById('q-updatePrice').value;
+  const msg=buildQWAMsg({...q,price},'price');
+  document.getElementById('q-waPreviewText').textContent=msg;
+  document.getElementById('q-waPreviewSection').style.display='block';
+}
+
+function openQWA(){
+  const id=+document.getElementById('q-updateId').value;
+  const q=quotes.find(x=>x.id===id);
+  if(!q) return;
+  const price=document.getElementById('q-updatePrice').value;
+  const msg=buildQWAMsg({...q,price},'price');
+  const mobile=(q.custMobile||'').replace(/\D/g,'');
+  const url=mobile?`https://wa.me/${mobile.startsWith('91')?mobile:'91'+mobile}?text=${encodeURIComponent(msg)}`:`https://wa.me/?text=${encodeURIComponent(msg)}`;
+  window.open(url,'_blank');
+  addQLog(`[${q.jobNo}] WhatsApp message sent to ${q.custName}`);
+}
+
+function remindQWA(id){
+  const q=quotes.find(x=>x.id===id);
+  if(!q) return;
+  window.open(`https://wa.me/?text=${encodeURIComponent(buildQWAMsg(q,'remind'))}`,'_blank');
+  addQLog(`[${q.jobNo}] Reminder WA opened`);
+}
+
+function deleteQuote(id){
+  const q=quotes.find(x=>x.id===id);
+  if(!confirm(`Delete quote ${q?.jobNo}?`)) return;
+  quotes=quotes.filter(x=>x.id!==id);
+  saveQuotes();
+  addQLog(`Deleted quote: ${q?.jobNo}`);
+  renderQuoteTable(); renderQPending(); updateQStats();
+  toast('Quote deleted.', true);
+}
+
+/* ── Quotes Export / Import ── */
+function exportQuotesData(){
+  const data={ exported:new Date().toISOString(), quotes, logs:qLogs };
+  const a=document.createElement('a');
+  a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(data,null,2));
+  a.download=`KI_Quotes_${today()}.json`;
+  a.click();
+  toast('Quotes exported!');
+}
+function importQuotesData(e){
+  const file=e.target.files[0];
+  if(!file) return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{
+      const data=JSON.parse(ev.target.result);
+      if(data.quotes){
+        const existingIds=new Set(quotes.map(q=>q.id));
+        const newOnes=data.quotes.filter(q=>!existingIds.has(q.id));
+        quotes=[...newOnes,...quotes];
+        if(data.logs){
+          const el=new Set(qLogs.map(l=>l.ts+l.msg));
+          qLogs=[...data.logs.filter(l=>!el.has(l.ts+l.msg)),...qLogs];
+        }
+        saveQuotes(); updateQStats(); renderQuoteTable(); renderQPending();
+        toast(`${newOnes.length} new quotes imported!`);
+      }
+    }catch{ toast('Invalid JSON!',true); }
+    e.target.value='';
+  };
+  reader.readAsText(file);
+}
+
+/* ═══════════════════════════════════════════════════════
+   OUTSOURCE PARTNERS MODULE
+═══════════════════════════════════════════════════════ */
+let editingPartnerId = null;
+
+function savePartner(){
+  const name=document.getElementById('op-name').value.trim();
+  const mobile=document.getElementById('op-mobile').value.trim();
+  if(!name||!mobile){ toast('Name & Mobile required!',true); return; }
+  if(editingPartnerId){
+    const p=partners.find(x=>x.id===editingPartnerId);
+    if(p){ Object.assign(p,{name,specialty:document.getElementById('op-specialty').value.trim(),contact:document.getElementById('op-contact').value.trim(),mobile,address:document.getElementById('op-address').value.trim(),notes:document.getElementById('op-notes').value.trim(),color:document.getElementById('op-color').value}); }
+    editingPartnerId=null;
+    document.getElementById('op-save-btn').innerHTML='<i class="fas fa-save"></i> Save Partner';
+  } else {
+    partners.unshift({
+      id:Date.now(),
+      name,
+      specialty:document.getElementById('op-specialty').value.trim(),
+      contact:document.getElementById('op-contact').value.trim(),
+      mobile,
+      address:document.getElementById('op-address').value.trim(),
+      notes:document.getElementById('op-notes').value.trim(),
+      color:document.getElementById('op-color').value
+    });
+  }
+  savePartners();
+  clearPartnerForm();
+  renderPartners();
+  populatePartnerDropdown();
+  toast('Partner saved!');
+}
+
+function clearPartnerForm(){
+  ['op-name','op-specialty','op-contact','op-mobile','op-address','op-notes'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('op-color').value='blue';
+  editingPartnerId=null;
+  document.getElementById('op-save-btn').innerHTML='<i class="fas fa-save"></i> Save Partner';
+}
+
+function renderPartners(){
+  const grid=document.getElementById('partner-grid');
+  const empty=document.getElementById('op-empty');
+  document.getElementById('op-count').textContent=`${partners.length} partner${partners.length!==1?'s':''}`;
+  if(!partners.length){ grid.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display='none';
+  grid.innerHTML='';
+  partners.forEach(p=>{
+    const card=document.createElement('div');
+    card.className=`partner-card ${p.color||'blue'}`;
+    card.innerHTML=`
+      <div class="partner-name">${p.name}</div>
+      ${p.specialty?`<div class="partner-specialty">${p.specialty}</div>`:
+        '<div class="partner-specialty" style="background:var(--gray-100);color:var(--gray-400)">General</div>'}
+      <div class="partner-info">
+        ${p.contact?`<span><i class="fas fa-user"></i>${p.contact}</span>`:''}
+        <span><i class="fas fa-phone"></i><a href="tel:${p.mobile}" style="color:inherit;text-decoration:none">${p.mobile}</a></span>
+        ${p.address?`<span><i class="fas fa-map-marker-alt"></i>${p.address}</span>`:''}
+        ${p.notes?`<span style="background:var(--yellow-light);border-radius:6px;padding:3px 8px;color:var(--yellow);font-size:11px"><i class="fas fa-sticky-note"></i>${p.notes}</span>`:''}
+      </div>
+      <div class="partner-actions">
+        <a href="https://wa.me/${p.mobile.replace(/\D/g,'').length===10?'91'+p.mobile.replace(/\D/g,''):p.mobile.replace(/\D/g,'')}" target="_blank" class="btn btn-wa btn-sm"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+        <a href="tel:${p.mobile}" class="btn btn-ghost btn-sm"><i class="fas fa-phone"></i> Call</a>
+        <button class="btn btn-ghost btn-sm" onclick="editPartner(${p.id})"><i class="fas fa-edit"></i></button>
+        <button class="btn btn-sm" style="background:#fee2e2;color:#dc2626;border:none" onclick="deletePartner(${p.id})"><i class="fas fa-trash"></i></button>
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+
+function editPartner(id){
+  const p=partners.find(x=>x.id===id);
+  if(!p) return;
+  document.getElementById('op-name').value=p.name||'';
+  document.getElementById('op-specialty').value=p.specialty||'';
+  document.getElementById('op-contact').value=p.contact||'';
+  document.getElementById('op-mobile').value=p.mobile||'';
+  document.getElementById('op-address').value=p.address||'';
+  document.getElementById('op-notes').value=p.notes||'';
+  document.getElementById('op-color').value=p.color||'blue';
+  editingPartnerId=id;
+  document.getElementById('op-save-btn').innerHTML='<i class="fas fa-save"></i> Update Partner';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function deletePartner(id){
+  if(!confirm('Delete this partner?')) return;
+  partners=partners.filter(x=>x.id!==id);
+  savePartners();
+  renderPartners();
+  populatePartnerDropdown();
+  toast('Partner deleted');
+}
+
+function closePartnerModal(){ document.getElementById('partner-modal').classList.remove('open'); }
+
+/* ═══════════════════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════════════════ */
+function toast(msg, err=false){
+  const t=document.getElementById('toast');
+  t.querySelector('i').style.color=err?'#f87171':'#4ade80';
+  document.getElementById('toast-msg').textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+/* ═══════════════════════════════════════════════════════
+   SPARE PARTS MODULE SCRIPT
+═══════════════════════════════════════════════════════ */
+/* ================= DATA LAYER (localStorage as MySQL substitute) ================= */
+const DB_KEY = "sptracker_db_v1";
+function defaultDB(){
+  return {
+    users:[
+      {id:1, username:"admin", password:"admin123", role:"Admin", name:"Administrator"},
+      {id:2, username:"engineer", password:"eng123", role:"Service Engineer", name:"Engineer One"}
+    ],
+    customers:[], vendors:[], purchases:[], spare_received:[], spare_issue:[], repairs:[], notifications:[],
+    seq:{job:1000, purchase:5000}
+  };
+}
+function loadDB(){
+  let d = localStorage.getItem(DB_KEY);
+  if(!d){ d = defaultDB(); saveDB(d); return d; }
+  return JSON.parse(d);
+}
+function saveDB(d){ localStorage.setItem(DB_KEY, JSON.stringify(d)); }
+let DB = loadDB();
+let currentLang = 'both'; // 'ta','en','both'
+
+/* ================= NAV ================= (integrated with unified sidebar shell) */
+let currentPage = 'dashboard';
+// Roles allowed per spare-parts page, mapped from unified app roles (admin/staff/engineer)
+const SP_PAGE_ROLES = {
+  dashboard:['admin','staff','engineer'],
+  customers:['admin','staff','engineer'],
+  vendors:['admin'],
+  purchases:['admin'],
+  received:['admin','staff','engineer'],
+  issue:['admin','staff','engineer'],
+  repairs:['admin','staff','engineer'],
+  reports:['admin'],
+  search:['admin','staff','engineer']
+};
+function spCanAccess(pageId){
+  const roles = SP_PAGE_ROLES[pageId];
+  return !roles || roles.includes(_role);
+}
+function toggleLang(){
+  currentLang = currentLang==='both' ? 'en' : (currentLang==='en' ? 'ta' : 'both');
+  showPage(currentPage);
+}
+function showPage(id){
+  if(!spCanAccess(id)){ toast('Access not permitted for your role', true); id='dashboard'; }
+  currentPage = id;
+  const renderers = {
+    dashboard: renderDashboard, customers: renderCustomers, vendors: renderVendors,
+    purchases: renderPurchases, received: renderReceived, issue: renderIssue,
+    repairs: renderRepairs, reports: renderReports, search: renderSearch
+  };
+  const c = document.getElementById('mainContent');
+  if(!c) return;
+  c.innerHTML = '';
+  renderers[id]();
+}
+function T(ta,en){
+  if(currentLang==='ta') return ta;
+  if(currentLang==='en') return en;
+  return ta+' / '+en;
+}
+
+/* ================= DASHBOARD ================= */
+function renderDashboard(){
+  const c = document.getElementById('mainContent');
+  const todayStr = new Date().toISOString().slice(0,10);
+  const totalOpenJobs = DB.repairs.filter(r=>r.repair_status!=='Delivered').length || DB.customers.filter(c=>!DB.repairs.find(r=>r.job_id===c.job_id && r.repair_status==='Delivered')).length;
+  const pendingOrders = DB.purchases.filter(p=>p.status==='Ordered'||p.status==='Dispatched').length;
+  const sparesReceived = DB.spare_received.length;
+  const pendingVendorDeliveries = DB.purchases.filter(p=>p.status!=='Received' && p.status!=='Cancelled').length;
+  const completedJobs = DB.repairs.filter(r=>r.repair_status==='Completed'||r.repair_status==='Delivered').length;
+  const todaysOrders = DB.purchases.filter(p=>p.purchase_date===todayStr).length;
+
+  let html = `<h2 class="sp-section-title">${T('டாஷ்போர்டு','Dashboard')}</h2>`;
+  html += `<div class="sp-dash-grid">
+    <div class="sp-dash-item"><p>${T('மொத்த ஓப்பன் ஜாப்ஸ்','Total Open Jobs')}</p><h2>${totalOpenJobs}</h2></div>
+    <div class="sp-dash-item"><p>${T('நிலுவையில் உள்ள ஸ்பேர் ஆர்டர்கள்','Pending Spare Orders')}</p><h2>${pendingOrders}</h2></div>
+    <div class="sp-dash-item"><p>${T('வந்த ஸ்பேர் பார்ட்ஸ்','Spare Parts Received')}</p><h2>${sparesReceived}</h2></div>
+    <div class="sp-dash-item"><p>${T('நிலுவையில் வென்டர் டெலிவரி','Pending Vendor Deliveries')}</p><h2>${pendingVendorDeliveries}</h2></div>
+    <div class="sp-dash-item"><p>${T('முடிந்த ஜாப்ஸ்','Completed Jobs')}</p><h2>${completedJobs}</h2></div>
+    <div class="sp-dash-item"><p>${T("இன்றைய ஆர்டர்கள்","Today's Orders")}</p><h2>${todaysOrders}</h2></div>
+  </div>`;
+
+  // Notifications
+  html += `<div class="sp-card"><h3>${T('அறிவிப்புகள்','Notifications')}</h3>`;
+  const sparesOrderedNotReceived = DB.purchases.filter(p=>p.status==='Ordered'||p.status==='Dispatched');
+  const sparesReceivedNotIssued = DB.spare_received.filter(r=>{
+    const issued = DB.spare_issue.find(i=> i.spare_part===r.spare_part && i.job_id===(DB.purchases.find(p=>p.purchase_id===r.purchase_id)||{}).job_id);
+    return !issued;
+  });
+  const repairsPending = DB.repairs.filter(r=>r.repair_status!=='Completed' && r.repair_status!=='Delivered');
+  const deliveryPending = DB.repairs.filter(r=>r.repair_status==='Completed');
+
+  if(sparesOrderedNotReceived.length===0 && sparesReceivedNotIssued.length===0 && repairsPending.length===0 && deliveryPending.length===0){
+    html += `<div class="sp-alert sp-alert-info">${T('அறிவிப்புகள் இல்லை','No alerts')}</div>`;
+  }
+  sparesOrderedNotReceived.forEach(p=>{
+    html += `<div class="sp-alert sp-alert-warn">⚠ ${T('ஸ்பேர் ஆர்டர் செய்யப்பட்டது, இன்னும் வரவில்லை','Spare Ordered but Not Received')}: ${p.part_name} (Job ${p.job_id}, ${T('நிலை','Status')}: ${p.status})</div>`;
+  });
+  sparesReceivedNotIssued.forEach(r=>{
+    html += `<div class="sp-alert sp-alert-warn">⚠ ${T('ஸ்பேர் வந்தது, இன்னும் இஷ்யூ ஆகவில்லை','Spare Received but Not Issued')}: ${r.spare_part}</div>`;
+  });
+  repairsPending.forEach(r=>{
+    html += `<div class="sp-alert sp-alert-warn">⚠ ${T('பழுது நிலுவையில்','Repair Pending')}: Job ${r.job_id} - ${r.customer_name}</div>`;
+  });
+  deliveryPending.forEach(r=>{
+    html += `<div class="sp-alert sp-alert-warn">⚠ ${T('டெலிவரி நிலுவையில்','Delivery Pending')}: Job ${r.job_id} - ${r.customer_name}</div>`;
+  });
+  html += `</div>`;
+  c.innerHTML = html;
+}
+
+/* ================= CUSTOMER MANAGEMENT ================= */
+function renderCustomers(){
+  const c = document.getElementById('mainContent');
+  let html = `<h2 class="sp-section-title">${T('வாடிக்கையாளர் மேலாண்மை','Customer Management')}</h2>`;
+  html += `<div class="sp-card"><form id="custForm" class="sp-form">
+    <input type="hidden" id="cust_edit_id">
+    <label>${T('ஜாப் ஐடி','Job ID')}<input type="text" id="cust_job_id" readonly placeholder="${T('தானாக உருவாகும்','Auto Generate')}"></label>
+    <label>${T('வாடிக்கையாளர் பெயர்','Customer Name')}<input type="text" id="cust_name" required></label>
+    <label>${T('மொபைல் எண்','Mobile Number')}<input type="text" id="cust_mobile" required pattern="[0-9]{10}"></label>
+    <label>${T('சாதன வகை','Device Type')}
+      <select id="cust_device"><option>Laptop</option><option>Desktop</option><option>Printer</option></select>
+    </label>
+    <label>${T('பிராண்ட்','Brand')}<input type="text" id="cust_brand"></label>
+    <label>${T('மாடல்','Model')}<input type="text" id="cust_model"></label>
+    <label class="sp-full">${T('புகார்','Complaint')}<textarea id="cust_complaint"></textarea></label>
+    <label>${T('பெறப்பட்ட தேதி','Date Received')}<input type="date" id="cust_date"></label>
+    <label>${T('சர்வீஸ் இன்ஜினியர்','Service Engineer')}<input type="text" id="cust_engineer"></label>
+    <button type="submit" class="sp-submit sp-full">${T('சேமி','Save')}</button>
+  </form></div>`;
+  html += `<div class="sp-card table-wrap"><table id="custTable"><thead><tr>
+    <th>Job ID</th><th>${T('பெயர்','Name')}</th><th>${T('மொபைல்','Mobile')}</th><th>${T('சாதனம்','Device')}</th>
+    <th>${T('பிராண்ட்','Brand')}</th><th>${T('மாடல்','Model')}</th><th>${T('புகார்','Complaint')}</th>
+    <th>${T('தேதி','Date')}</th><th>${T('இன்ஜினியர்','Engineer')}</th><th>${T('செயல்','Action')}</th>
+  </tr></thead><tbody></tbody></table></div>`;
+  c.innerHTML = html;
+  document.getElementById('custForm').addEventListener('submit', saveCustomer);
+  refreshCustomerTable();
+}
+function saveCustomer(e){
+  e.preventDefault();
+  const editId = document.getElementById('cust_edit_id').value;
+  let job_id;
+  if(editId){
+    job_id = editId;
+  } else {
+    job_id = 'JOB'+DB.seq.job++;
+  }
+  const data = {
+    job_id, customer_name: document.getElementById('cust_name').value,
+    mobile: document.getElementById('cust_mobile').value,
+    device_type: document.getElementById('cust_device').value,
+    brand: document.getElementById('cust_brand').value,
+    model: document.getElementById('cust_model').value,
+    complaint: document.getElementById('cust_complaint').value,
+    date_received: document.getElementById('cust_date').value,
+    engineer: document.getElementById('cust_engineer').value
+  };
+  const idx = DB.customers.findIndex(x=>x.job_id===job_id);
+  if(idx>=0) DB.customers[idx]=data; else DB.customers.push(data);
+  saveDB(DB);
+  e.target.reset();
+  document.getElementById('cust_edit_id').value='';
+  refreshCustomerTable();
+}
+function refreshCustomerTable(){
+  const tbody = document.querySelector('#custTable tbody');
+  tbody.innerHTML='';
+  DB.customers.forEach(c=>{
+    tbody.innerHTML += `<tr>
+      <td>${c.job_id}</td><td>${c.customer_name}</td><td>${c.mobile}</td><td>${c.device_type}</td>
+      <td>${c.brand}</td><td>${c.model}</td><td>${c.complaint||''}</td><td>${c.date_received||''}</td><td>${c.engineer||''}</td>
+      <td class="sp-actions">
+        <button class="sp-btn-edit" onclick="editCustomer('${c.job_id}')">${T('திருத்து','Edit')}</button>
+        <button class="sp-btn-del" onclick="deleteCustomer('${c.job_id}')">${T('நீக்கு','Delete')}</button>
+      </td></tr>`;
+  });
+}
+function editCustomer(job_id){
+  const c = DB.customers.find(x=>x.job_id===job_id);
+  document.getElementById('cust_edit_id').value=c.job_id;
+  document.getElementById('cust_job_id').value=c.job_id;
+  document.getElementById('cust_name').value=c.customer_name;
+  document.getElementById('cust_mobile').value=c.mobile;
+  document.getElementById('cust_device').value=c.device_type;
+  document.getElementById('cust_brand').value=c.brand;
+  document.getElementById('cust_model').value=c.model;
+  document.getElementById('cust_complaint').value=c.complaint;
+  document.getElementById('cust_date').value=c.date_received;
+  document.getElementById('cust_engineer').value=c.engineer;
+}
+function deleteCustomer(job_id){
+  if(!confirm(T('நீக்க வேண்டுமா?','Delete this record?')))return;
+  DB.customers = DB.customers.filter(x=>x.job_id!==job_id);
+  saveDB(DB);
+  refreshCustomerTable();
+}
+
+/* ================= VENDOR MANAGEMENT ================= */
+function renderVendors(){
+  const c = document.getElementById('mainContent');
+  let html = `<h2 class="sp-section-title">${T('விற்பனையாளர் மேலாண்மை','Vendor Management')}</h2>`;
+  html += `<div class="sp-card"><form id="vendorForm" class="sp-form">
+    <input type="hidden" id="vendor_edit_id">
+    <label>${T('விற்பனையாளர் பெயர்','Vendor Name')}<input type="text" id="v_name" required></label>
+    <label>${T('தொடர்பு நபர்','Contact Person')}<input type="text" id="v_contact"></label>
+    <label>${T('மொபைல் எண்','Mobile Number')}<input type="text" id="v_mobile"></label>
+    <label>${T('மின்னஞ்சல்','Email')}<input type="email" id="v_email"></label>
+    <label class="sp-full">${T('முகவரி','Address')}<textarea id="v_address"></textarea></label>
+    <label>${T('ஜிஎஸ்டி எண்','GST Number')}<input type="text" id="v_gst"></label>
+    <button type="submit" class="sp-submit sp-full">${T('சேமி','Save')}</button>
+  </form></div>`;
+  html += `<div class="sp-card table-wrap"><table id="vendorTable"><thead><tr>
+    <th>${T('பெயர்','Name')}</th><th>${T('தொடர்பு','Contact')}</th><th>${T('மொபைல்','Mobile')}</th>
+    <th>${T('மின்னஞ்சல்','Email')}</th><th>${T('முகவரி','Address')}</th><th>GST</th><th>${T('செயல்','Action')}</th>
+  </tr></thead><tbody></tbody></table></div>`;
+  c.innerHTML = html;
+  document.getElementById('vendorForm').addEventListener('submit', saveVendor);
+  refreshVendorTable();
+}
+function saveVendor(e){
+  e.preventDefault();
+  const editId = document.getElementById('vendor_edit_id').value;
+  const data = {
+    id: editId? parseInt(editId): Date.now(),
+    name: document.getElementById('v_name').value,
+    contact: document.getElementById('v_contact').value,
+    mobile: document.getElementById('v_mobile').value,
+    email: document.getElementById('v_email').value,
+    address: document.getElementById('v_address').value,
+    gst: document.getElementById('v_gst').value
+  };
+  if(editId){
+    const idx = DB.vendors.findIndex(x=>x.id===parseInt(editId));
+    DB.vendors[idx]=data;
+  } else DB.vendors.push(data);
+  saveDB(DB);
+  e.target.reset();
+  document.getElementById('vendor_edit_id').value='';
+  refreshVendorTable();
+}
+function refreshVendorTable(){
+  const tbody = document.querySelector('#vendorTable tbody');
+  tbody.innerHTML='';
+  DB.vendors.forEach(v=>{
+    tbody.innerHTML += `<tr><td>${v.name}</td><td>${v.contact||''}</td><td>${v.mobile||''}</td><td>${v.email||''}</td><td>${v.address||''}</td><td>${v.gst||''}</td>
+      <td class="sp-actions"><button class="sp-btn-edit" onclick="editVendor(${v.id})">${T('திருத்து','Edit')}</button>
+      <button class="sp-btn-del" onclick="deleteVendor(${v.id})">${T('நீக்கு','Delete')}</button></td></tr>`;
+  });
+}
+function editVendor(id){
+  const v = DB.vendors.find(x=>x.id===id);
+  document.getElementById('vendor_edit_id').value=v.id;
+  document.getElementById('v_name').value=v.name;
+  document.getElementById('v_contact').value=v.contact;
+  document.getElementById('v_mobile').value=v.mobile;
+  document.getElementById('v_email').value=v.email;
+  document.getElementById('v_address').value=v.address;
+  document.getElementById('v_gst').value=v.gst;
+}
+function deleteVendor(id){
+  if(!confirm(T('நீக்க வேண்டுமா?','Delete this record?')))return;
+  DB.vendors = DB.vendors.filter(x=>x.id!==id);
+  saveDB(DB);
+  refreshVendorTable();
+}
+
+/* ================= SPARE PARTS PURCHASE ENTRY ================= */
+function renderPurchases(){
+  const c = document.getElementById('mainContent');
+  let html = `<h2 class="sp-section-title">${T('ஸ்பேர் பார்ட்ஸ் வாங்குதல்','Spare Parts Purchase Entry')}</h2>`;
+  html += `<div class="sp-card"><form id="purchForm" class="sp-form">
+    <input type="hidden" id="p_edit_id">
+    <label>Purchase ID<input type="text" id="p_id" readonly placeholder="${T('தானாக உருவாகும்','Auto Generate')}"></label>
+    <label>${T('வாங்கிய தேதி','Purchase Date')}<input type="date" id="p_date"></label>
+    <label>Job ID
+      <select id="p_job"></select>
+    </label>
+    <label>${T('வாடிக்கையாளர் பெயர்','Customer Name')}<input type="text" id="p_cust" readonly></label>
+    <label>${T('சாதன மாடல்','Device Model')}<input type="text" id="p_model" readonly></label>
+    <label>${T('ஸ்பேர் பார்ட் பெயர்','Spare Part Name')}<input type="text" id="p_part" required></label>
+    <label>${T('பார்ட் எண்','Part Number')}<input type="text" id="p_partno"></label>
+    <label>${T('அளவு','Quantity')}<input type="number" id="p_qty" min="1" value="1"></label>
+    <label>${T('விலை','Purchase Cost')}<input type="number" id="p_cost" min="0" step="0.01"></label>
+    <label>${T('விற்பனையாளர்','Vendor Name')}
+      <select id="p_vendor"></select>
+    </label>
+    <label>${T('எதிர்பார்க்கும் டெலிவரி தேதி','Expected Delivery Date')}<input type="date" id="p_edd"></label>
+    <label>${T('நிலை','Status')}
+      <select id="p_status"><option>Ordered</option><option>Dispatched</option><option>Received</option><option>Cancelled</option></select>
+    </label>
+    <label class="sp-full">${T('குறிப்புகள்','Remarks')}<textarea id="p_remarks"></textarea></label>
+    <button type="submit" class="sp-submit sp-full">${T('சேமி','Save')}</button>
+  </form></div>`;
+  html += `<div class="sp-card table-wrap"><table id="purchTable"><thead><tr>
+    <th>Purchase ID</th><th>${T('தேதி','Date')}</th><th>Job ID</th><th>${T('வாடிக்கையாளர்','Customer')}</th>
+    <th>${T('மாடல்','Model')}</th><th>${T('பார்ட்','Part')}</th><th>${T('பார்ட் எண்','Part No')}</th><th>${T('அளவு','Qty')}</th>
+    <th>${T('விலை','Cost')}</th><th>${T('விற்பனையாளர்','Vendor')}</th><th>EDD</th><th>${T('நிலை','Status')}</th><th>${T('செயல்','Action')}</th>
+  </tr></thead><tbody></tbody></table></div>`;
+  c.innerHTML = html;
+
+  const jobSel = document.getElementById('p_job');
+  jobSel.innerHTML = `<option value="">--${T('தேர்வு செய்க','Select')}--</option>` + DB.customers.map(cu=>`<option value="${cu.job_id}">${cu.job_id} - ${cu.customer_name}</option>`).join('');
+  jobSel.addEventListener('change', ()=>{
+    const cu = DB.customers.find(x=>x.job_id===jobSel.value);
+    document.getElementById('p_cust').value = cu? cu.customer_name : '';
+    document.getElementById('p_model').value = cu? (cu.brand+' '+cu.model) : '';
+  });
+  const vSel = document.getElementById('p_vendor');
+  vSel.innerHTML = `<option value="">--${T('தேர்வு செய்க','Select')}--</option>` + DB.vendors.map(v=>`<option value="${v.name}">${v.name}</option>`).join('');
+
+  document.getElementById('purchForm').addEventListener('submit', savePurchase);
+  refreshPurchTable();
+}
+function savePurchase(e){
+  e.preventDefault();
+  const editId = document.getElementById('p_edit_id').value;
+  const purchase_id = editId || ('PUR'+DB.seq.purchase++);
+  const data = {
+    purchase_id, purchase_date: document.getElementById('p_date').value,
+    job_id: document.getElementById('p_job').value,
+    customer_name: document.getElementById('p_cust').value,
+    device_model: document.getElementById('p_model').value,
+    part_name: document.getElementById('p_part').value,
+    part_number: document.getElementById('p_partno').value,
+    quantity: document.getElementById('p_qty').value,
+    cost: document.getElementById('p_cost').value,
+    vendor_name: document.getElementById('p_vendor').value,
+    expected_delivery: document.getElementById('p_edd').value,
+    status: document.getElementById('p_status').value,
+    remarks: document.getElementById('p_remarks').value
+  };
+  const idx = DB.purchases.findIndex(x=>x.purchase_id===purchase_id);
+  if(idx>=0) DB.purchases[idx]=data; else DB.purchases.push(data);
+  saveDB(DB);
+  e.target.reset();
+  document.getElementById('p_edit_id').value='';
+  refreshPurchTable();
+}
+function refreshPurchTable(){
+  const tbody = document.querySelector('#purchTable tbody');
+  tbody.innerHTML='';
+  DB.purchases.forEach(p=>{
+    tbody.innerHTML += `<tr>
+      <td>${p.purchase_id}</td><td>${p.purchase_date||''}</td><td>${p.job_id||''}</td><td>${p.customer_name||''}</td>
+      <td>${p.device_model||''}</td><td>${p.part_name}</td><td>${p.part_number||''}</td><td>${p.quantity}</td>
+      <td>${p.cost||''}</td><td>${p.vendor_name||''}</td><td>${p.expected_delivery||''}</td>
+      <td><span class="sp-status-badge sp-st-${p.status}">${p.status}</span></td>
+      <td class="sp-actions"><button class="sp-btn-edit" onclick="editPurchase('${p.purchase_id}')">${T('திருத்து','Edit')}</button>
+      <button class="sp-btn-del" onclick="deletePurchase('${p.purchase_id}')">${T('நீக்கு','Delete')}</button></td></tr>`;
+  });
+}
+function editPurchase(id){
+  const p = DB.purchases.find(x=>x.purchase_id===id);
+  document.getElementById('p_edit_id').value=p.purchase_id;
+  document.getElementById('p_id').value=p.purchase_id;
+  document.getElementById('p_date').value=p.purchase_date;
+  document.getElementById('p_job').value=p.job_id;
+  document.getElementById('p_cust').value=p.customer_name;
+  document.getElementById('p_model').value=p.device_model;
+  document.getElementById('p_part').value=p.part_name;
+  document.getElementById('p_partno').value=p.part_number;
+  document.getElementById('p_qty').value=p.quantity;
+  document.getElementById('p_cost').value=p.cost;
+  document.getElementById('p_vendor').value=p.vendor_name;
+  document.getElementById('p_edd').value=p.expected_delivery;
+  document.getElementById('p_status').value=p.status;
+  document.getElementById('p_remarks').value=p.remarks;
+}
+function deletePurchase(id){
+  if(!confirm(T('நீக்க வேண்டுமா?','Delete this record?')))return;
+  DB.purchases = DB.purchases.filter(x=>x.purchase_id!==id);
+  saveDB(DB);
+  refreshPurchTable();
+}
+
+/* ================= SPARE PARTS RECEIVED ENTRY ================= */
+function renderReceived(){
+  const c = document.getElementById('mainContent');
+  let html = `<h2 class="sp-section-title">${T('ஸ்பேர் பார்ட்ஸ் வந்தது','Spare Parts Received Entry')}</h2>`;
+  html += `<div class="sp-card"><form id="recvForm" class="sp-form">
+    <label>${T('வந்த தேதி','Received Date')}<input type="date" id="r_date"></label>
+    <label>Purchase ID
+      <select id="r_purchase"></select>
+    </label>
+    <label>${T('விற்பனையாளர்','Vendor Name')}<input type="text" id="r_vendor" readonly></label>
+    <label>${T('ஸ்பேர் பார்ட் பெயர்','Spare Part Name')}<input type="text" id="r_part" readonly></label>
+    <label>${T('அளவு','Quantity')}<input type="number" id="r_qty" min="1"></label>
+    <label>${T('பெற்றவர்','Received By')}<input type="text" id="r_by"></label>
+    <button type="submit" class="sp-submit sp-full">${T('சேமி & நிலை புதுப்பி','Save & Update Status')}</button>
+  </form></div>`;
+  html += `<div class="sp-card table-wrap"><h3>${T('வந்த பார்ட்ஸ் பட்டியல்','Received Parts List')}</h3><table id="recvTable"><thead><tr>
+    <th>${T('தேதி','Date')}</th><th>Purchase ID</th><th>${T('விற்பனையாளர்','Vendor')}</th><th>${T('பார்ட்','Part')}</th>
+    <th>${T('அளவு','Qty')}</th><th>${T('பெற்றவர்','Received By')}</th>
+  </tr></thead><tbody></tbody></table></div>`;
+  c.innerHTML = html;
+
+  const pSel = document.getElementById('r_purchase');
+  pSel.innerHTML = `<option value="">--${T('தேர்வு செய்க','Select')}--</option>` + DB.purchases.filter(p=>p.status!=='Received'&&p.status!=='Cancelled').map(p=>`<option value="${p.purchase_id}">${p.purchase_id} - ${p.part_name}</option>`).join('');
+  pSel.addEventListener('change', ()=>{
+    const p = DB.purchases.find(x=>x.purchase_id===pSel.value);
+    document.getElementById('r_vendor').value = p? p.vendor_name : '';
+    document.getElementById('r_part').value = p? p.part_name : '';
+    document.getElementById('r_qty').value = p? p.quantity : '';
+  });
+
+  document.getElementById('recvForm').addEventListener('submit', saveReceived);
+  refreshRecvTable();
+}
+function saveReceived(e){
+  e.preventDefault();
+  const purchase_id = document.getElementById('r_purchase').value;
+  if(!purchase_id){ alert(T('Purchase ID தேர்வு செய்யவும்','Please select a Purchase ID')); return; }
+  const data = {
+    received_date: document.getElementById('r_date').value,
+    purchase_id,
+    vendor_name: document.getElementById('r_vendor').value,
+    spare_part: document.getElementById('r_part').value,
+    quantity: document.getElementById('r_qty').value,
+    received_by: document.getElementById('r_by').value
+  };
+  DB.spare_received.push(data);
+  // Auto update purchase status to Received
+  const p = DB.purchases.find(x=>x.purchase_id===purchase_id);
+  if(p) p.status = 'Received';
+  saveDB(DB);
+  e.target.reset();
+  renderReceived();
+}
+function refreshRecvTable(){
+  const tbody = document.querySelector('#recvTable tbody');
+  tbody.innerHTML='';
+  DB.spare_received.forEach(r=>{
+    tbody.innerHTML += `<tr><td>${r.received_date||''}</td><td>${r.purchase_id}</td><td>${r.vendor_name||''}</td><td>${r.spare_part}</td><td>${r.quantity}</td><td>${r.received_by||''}</td></tr>`;
+  });
+}
+
+/* ================= ENGINEER SPARE ISSUE MODULE ================= */
+function renderIssue(){
+  const c = document.getElementById('mainContent');
+  let html = `<h2 class="sp-section-title">${T('என்ஜினியர் ஸ்பேர் இஷ்யூ','Engineer Spare Issue Module')}</h2>`;
+  html += `<div class="sp-card"><form id="issueForm" class="sp-form">
+    <input type="hidden" id="i_edit_id">
+    <label>${T('இஷ்யூ தேதி','Issue Date')}<input type="date" id="i_date"></label>
+    <label>Job ID
+      <select id="i_job"></select>
+    </label>
+    <label>${T('இன்ஜினியர் பெயர்','Engineer Name')}<input type="text" id="i_engineer"></label>
+    <label>${T('ஸ்பேர் பார்ட் பெயர்','Spare Part Name')}
+      <select id="i_part"></select>
+    </label>
+    <label>${T('அளவு','Quantity')}<input type="number" id="i_qty" min="1" value="1"></label>
+    <label>${T('இஷ்யூ செய்தவர்','Issued By')}<input type="text" id="i_by"></label>
+    <label>${T('நிலை','Status')}
+      <select id="i_status"><option>Issued</option><option>Installed</option><option>Returned</option></select>
+    </label>
+    <button type="submit" class="sp-submit sp-full">${T('சேமி','Save')}</button>
+  </form></div>`;
+  html += `<div class="sp-card table-wrap"><table id="issueTable"><thead><tr>
+    <th>${T('தேதி','Date')}</th><th>Job ID</th><th>${T('இன்ஜினியர்','Engineer')}</th><th>${T('பார்ட்','Part')}</th>
+    <th>${T('அளவு','Qty')}</th><th>${T('இஷ்யூ செய்தவர்','Issued By')}</th><th>${T('நிலை','Status')}</th><th>${T('செயல்','Action')}</th>
+  </tr></thead><tbody></tbody></table></div>`;
+  c.innerHTML = html;
+
+  const jobSel = document.getElementById('i_job');
+  jobSel.innerHTML = `<option value="">--${T('தேர்வு செய்க','Select')}--</option>` + DB.customers.map(cu=>`<option value="${cu.job_id}">${cu.job_id} - ${cu.customer_name}</option>`).join('');
+
+  const partSel = document.getElementById('i_part');
+  const partNames = [...new Set(DB.spare_received.map(r=>r.spare_part))];
+  partSel.innerHTML = `<option value="">--${T('தேர்வு செய்க','Select')}--</option>` + partNames.map(p=>`<option value="${p}">${p}</option>`).join('');
+
+  document.getElementById('issueForm').addEventListener('submit', saveIssue);
+  refreshIssueTable();
+}
+function saveIssue(e){
+  e.preventDefault();
+  const editId = document.getElementById('i_edit_id').value;
+  const data = {
+    id: editId? parseInt(editId): Date.now(),
+    issue_date: document.getElementById('i_date').value,
+    job_id: document.getElementById('i_job').value,
+    engineer_name: document.getElementById('i_engineer').value,
+    spare_part: document.getElementById('i_part').value,
+    quantity: document.getElementById('i_qty').value,
+    issued_by: document.getElementById('i_by').value,
+    status: document.getElementById('i_status').value
+  };
+  if(editId){
+    const idx = DB.spare_issue.findIndex(x=>x.id===parseInt(editId));
+    DB.spare_issue[idx]=data;
+  } else DB.spare_issue.push(data);
+  saveDB(DB);
+  e.target.reset();
+  document.getElementById('i_edit_id').value='';
+  refreshIssueTable();
+}
+function refreshIssueTable(){
+  const tbody = document.querySelector('#issueTable tbody');
+  tbody.innerHTML='';
+  DB.spare_issue.forEach(i=>{
+    tbody.innerHTML += `<tr><td>${i.issue_date||''}</td><td>${i.job_id}</td><td>${i.engineer_name||''}</td><td>${i.spare_part}</td>
+      <td>${i.quantity}</td><td>${i.issued_by||''}</td><td><span class="sp-status-badge sp-st-${i.status}">${i.status}</span></td>
+      <td class="sp-actions"><button class="sp-btn-edit" onclick="editIssue(${i.id})">${T('திருத்து','Edit')}</button>
+      <button class="sp-btn-del" onclick="deleteIssue(${i.id})">${T('நீக்கு','Delete')}</button></td></tr>`;
+  });
+}
+function editIssue(id){
+  const i = DB.spare_issue.find(x=>x.id===id);
+  document.getElementById('i_edit_id').value=i.id;
+  document.getElementById('i_date').value=i.issue_date;
+  document.getElementById('i_job').value=i.job_id;
+  document.getElementById('i_engineer').value=i.engineer_name;
+  document.getElementById('i_part').value=i.spare_part;
+  document.getElementById('i_qty').value=i.quantity;
+  document.getElementById('i_by').value=i.issued_by;
+  document.getElementById('i_status').value=i.status;
+}
+function deleteIssue(id){
+  if(!confirm(T('நீக்க வேண்டுமா?','Delete this record?')))return;
+  DB.spare_issue = DB.spare_issue.filter(x=>x.id!==id);
+  saveDB(DB);
+  refreshIssueTable();
+}
+
+/* ================= REPAIR COMPLETION MODULE ================= */
+function renderRepairs(){
+  const c = document.getElementById('mainContent');
+  let html = `<h2 class="sp-section-title">${T('பழுது நிறைவு','Repair Completion Module')}</h2>`;
+  html += `<div class="sp-card"><form id="repairForm" class="sp-form">
+    <input type="hidden" id="rp_edit_id">
+    <label>Job ID
+      <select id="rp_job"></select>
+    </label>
+    <label>${T('வாடிக்கையாளர் பெயர்','Customer Name')}<input type="text" id="rp_cust" readonly></label>
+    <label>${T('பயன்படுத்திய ஸ்பேர் பார்ட்','Spare Part Used')}<input type="text" id="rp_part"></label>
+    <label>${T('இன்ஜினியர் பெயர்','Engineer Name')}<input type="text" id="rp_engineer"></label>
+    <label>${T('பழுது தேதி','Repair Date')}<input type="date" id="rp_date"></label>
+    <label>${T('டெஸ்டிங் நிலை','Testing Status')}
+      <select id="rp_testing"><option>Pending</option><option>Passed</option><option>Failed</option></select>
+    </label>
+    <label>${T('பழுது நிலை','Repair Status')}
+      <select id="rp_status"><option>In Progress</option><option>Completed</option><option>Delivered</option></select>
+    </label>
+    <button type="submit" class="sp-submit sp-full">${T('சேமி','Save')}</button>
+  </form></div>`;
+  html += `<div class="sp-card table-wrap"><table id="repairTable"><thead><tr>
+    <th>Job ID</th><th>${T('வாடிக்கையாளர்','Customer')}</th><th>${T('பார்ட்','Part Used')}</th>
+    <th>${T('இன்ஜினியர்','Engineer')}</th><th>${T('தேதி','Date')}</th><th>${T('டெஸ்டிங்','Testing')}</th>
+    <th>${T('நிலை','Status')}</th><th>${T('செயல்','Action')}</th>
+  </tr></thead><tbody></tbody></table></div>`;
+  c.innerHTML = html;
+
+  const jobSel = document.getElementById('rp_job');
+  jobSel.innerHTML = `<option value="">--${T('தேர்வு செய்க','Select')}--</option>` + DB.customers.map(cu=>`<option value="${cu.job_id}">${cu.job_id} - ${cu.customer_name}</option>`).join('');
+  jobSel.addEventListener('change', ()=>{
+    const cu = DB.customers.find(x=>x.job_id===jobSel.value);
+    document.getElementById('rp_cust').value = cu? cu.customer_name : '';
+  });
+
+  document.getElementById('repairForm').addEventListener('submit', saveRepair);
+  refreshRepairTable();
+}
+function saveRepair(e){
+  e.preventDefault();
+  const editId = document.getElementById('rp_edit_id').value;
+  const data = {
+    id: editId? parseInt(editId): Date.now(),
+    job_id: document.getElementById('rp_job').value,
+    customer_name: document.getElementById('rp_cust').value,
+    spare_part_used: document.getElementById('rp_part').value,
+    engineer_name: document.getElementById('rp_engineer').value,
+    repair_date: document.getElementById('rp_date').value,
+    testing_status: document.getElementById('rp_testing').value,
+    repair_status: document.getElementById('rp_status').value
+  };
+  if(editId){
+    const idx = DB.repairs.findIndex(x=>x.id===parseInt(editId));
+    DB.repairs[idx]=data;
+  } else DB.repairs.push(data);
+  saveDB(DB);
+  e.target.reset();
+  document.getElementById('rp_edit_id').value='';
+  refreshRepairTable();
+}
+function refreshRepairTable(){
+  const tbody = document.querySelector('#repairTable tbody');
+  tbody.innerHTML='';
+  DB.repairs.forEach(r=>{
+    tbody.innerHTML += `<tr><td>${r.job_id}</td><td>${r.customer_name}</td><td>${r.spare_part_used||''}</td>
+      <td>${r.engineer_name||''}</td><td>${r.repair_date||''}</td>
+      <td><span class="sp-status-badge sp-st-${r.testing_status}">${r.testing_status}</span></td>
+      <td><span class="sp-status-badge sp-st-${r.repair_status.replace(' ','')}">${r.repair_status}</span></td>
+      <td class="sp-actions"><button class="sp-btn-edit" onclick="editRepair(${r.id})">${T('திருத்து','Edit')}</button>
+      <button class="sp-btn-del" onclick="deleteRepair(${r.id})">${T('நீக்கு','Delete')}</button></td></tr>`;
+  });
+}
+function editRepair(id){
+  const r = DB.repairs.find(x=>x.id===id);
+  document.getElementById('rp_edit_id').value=r.id;
+  document.getElementById('rp_job').value=r.job_id;
+  document.getElementById('rp_cust').value=r.customer_name;
+  document.getElementById('rp_part').value=r.spare_part_used;
+  document.getElementById('rp_engineer').value=r.engineer_name;
+  document.getElementById('rp_date').value=r.repair_date;
+  document.getElementById('rp_testing').value=r.testing_status;
+  document.getElementById('rp_status').value=r.repair_status;
+}
+function deleteRepair(id){
+  if(!confirm(T('நீக்க வேண்டுமா?','Delete this record?')))return;
+  DB.repairs = DB.repairs.filter(x=>x.id!==id);
+  saveDB(DB);
+  refreshRepairTable();
+}
+
+/* ================= REPORTS ================= */
+function renderReports(){
+  const c = document.getElementById('mainContent');
+  let html = `<h2 class="sp-section-title">${T('அறிக்கைகள்','Reports')}</h2>`;
+  html += `<div class="sp-card">
+    <button class="sp-submit" onclick="showReport('vendor')">${T('விற்பனையாளர் அறிக்கை','Vendor Wise Report')}</button>
+    <button class="sp-submit" onclick="showReport('customer')">${T('வாடிக்கையாளர் அறிக்கை','Customer Wise Report')}</button>
+    <button class="sp-submit" onclick="showReport('engineer')">${T('இன்ஜினியர் அறிக்கை','Engineer Wise Report')}</button>
+    <button class="sp-submit" onclick="showReport('pendingparts')">${T('நிலுவை ஸ்பேர் பார்ட்ஸ்','Pending Spare Parts Report')}</button>
+    <button class="sp-submit" onclick="showReport('pendingjobs')">${T('நிலுவை ஜாப் அறிக்கை','Pending Job Report')}</button>
+  </div>`;
+  html += `<div class="sp-card table-wrap" id="reportArea"></div>`;
+  c.innerHTML = html;
+}
+function showReport(type){
+  const area = document.getElementById('reportArea');
+  let rows=[], headers=[], title='', tableId='reportTable';
+  if(type==='vendor'){
+    title = T('விற்பனையாளர் அறிக்கை','Vendor Wise Report');
+    headers = [T('விற்பனையாளர்','Vendor Name'), T('ஆர்டர் செய்த பார்ட்ஸ்','Ordered Parts'), T('வந்த பார்ட்ஸ்','Received Parts'), T('நிலுவை பார்ட்ஸ்','Pending Parts')];
+    DB.vendors.forEach(v=>{
+      const ordered = DB.purchases.filter(p=>p.vendor_name===v.name);
+      const received = ordered.filter(p=>p.status==='Received');
+      const pending = ordered.filter(p=>p.status==='Ordered'||p.status==='Dispatched');
+      rows.push([v.name, ordered.map(o=>o.part_name).join(', ')||'-', received.map(o=>o.part_name).join(', ')||'-', pending.map(o=>o.part_name).join(', ')||'-']);
+    });
+  } else if(type==='customer'){
+    title = T('வாடிக்கையாளர் அறிக்கை','Customer Wise Report');
+    headers = [T('வாடிக்கையாளர் பெயர்','Customer Name'),'Job ID', T('வாங்கிய ஸ்பேர்','Spare Purchased'), T('பழுது நிலை','Repair Status')];
+    DB.customers.forEach(cu=>{
+      const purchased = DB.purchases.filter(p=>p.job_id===cu.job_id).map(p=>p.part_name).join(', ')||'-';
+      const repair = DB.repairs.find(r=>r.job_id===cu.job_id);
+      rows.push([cu.customer_name, cu.job_id, purchased, repair? repair.repair_status : T('தொடங்கவில்லை','Not Started')]);
+    });
+  } else if(type==='engineer'){
+    title = T('இன்ஜினியர் அறிக்கை','Engineer Wise Report');
+    headers = [T('இன்ஜினியர் பெயர்','Engineer Name'), T('இஷ்யூ செய்த பார்ட்ஸ்','Parts Issued'), T('முடிந்த பழுதுகள்','Completed Repairs')];
+    const engineers = [...new Set([...DB.spare_issue.map(i=>i.engineer_name), ...DB.repairs.map(r=>r.engineer_name)].filter(Boolean))];
+    engineers.forEach(eng=>{
+      const issued = DB.spare_issue.filter(i=>i.engineer_name===eng).map(i=>i.spare_part).join(', ')||'-';
+      const completed = DB.repairs.filter(r=>r.engineer_name===eng && (r.repair_status==='Completed'||r.repair_status==='Delivered')).map(r=>r.job_id).join(', ')||'-';
+      rows.push([eng, issued, completed]);
+    });
+  } else if(type==='pendingparts'){
+    title = T('நிலுவை ஸ்பேர் பார்ட்ஸ் அறிக்கை','Pending Spare Parts Report');
+    headers = ['Purchase ID', 'Job ID', T('பார்ட்','Part'), T('விற்பனையாளர்','Vendor'), T('நிலை','Status')];
+    DB.purchases.filter(p=>p.status!=='Received').forEach(p=>{
+      rows.push([p.purchase_id, p.job_id, p.part_name, p.vendor_name, p.status]);
+    });
+  } else if(type==='pendingjobs'){
+    title = T('நிலுவை ஜாப் அறிக்கை','Pending Job Report');
+    headers = ['Job ID', T('வாடிக்கையாளர்','Customer'), T('சாதனம்','Device'), T('பழுது நிலை','Repair Status')];
+    DB.customers.forEach(cu=>{
+      const repair = DB.repairs.find(r=>r.job_id===cu.job_id);
+      const status = repair? repair.repair_status : T('தொடங்கவில்லை','Not Started');
+      if(status!=='Completed' && status!=='Delivered'){
+        rows.push([cu.job_id, cu.customer_name, cu.device_type, status]);
+      }
+    });
+  }
+  let html = `<h3>${title}</h3>`;
+  html += `<button onclick="printArea('reportArea')">${T('பிரிண்ட்','Print')}</button> <button onclick="exportTableExcel('${tableId}','${title}')">Export Excel</button>`;
+  html += `<table id="${tableId}"><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>`;
+  if(rows.length===0) html += `<tr><td colspan="${headers.length}">${T('தரவு இல்லை','No data')}</td></tr>`;
+  rows.forEach(r=>{ html += `<tr>${r.map(v=>`<td>${v}</td>`).join('')}</tr>`; });
+  html += `</tbody></table>`;
+  area.innerHTML = html;
+}
+
+/* ================= SEARCH ================= */
+function renderSearch(){
+  const c = document.getElementById('mainContent');
+  let html = `<h2 class="sp-section-title">${T('தேடல்','Search')}</h2>`;
+  html += `<div class="sp-card sp-search-box">
+    <input type="text" id="searchInput" placeholder="${T('Job ID, வாடிக்கையாளர் பெயர், மொபைல், விற்பனையாளர், ஸ்பேர் பார்ட் பெயர் தேடவும்','Search Job ID, Customer Name, Mobile, Vendor, Spare Part')}" style="width:100%;" oninput="performSearch()">
+  </div>`;
+  html += `<div class="sp-card table-wrap" id="searchResults"></div>`;
+  c.innerHTML = html;
+}
+function performSearch(){
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const area = document.getElementById('searchResults');
+  if(!q){ area.innerHTML=''; return; }
+  let html='';
+
+  const custMatches = DB.customers.filter(c=>
+    c.job_id.toLowerCase().includes(q) || c.customer_name.toLowerCase().includes(q) || (c.mobile||'').includes(q)
+  );
+  if(custMatches.length){
+    html += `<h3>${T('வாடிக்கையாளர் முடிவுகள்','Customer Results')}</h3><table><thead><tr><th>Job ID</th><th>${T('பெயர்','Name')}</th><th>${T('மொபைல்','Mobile')}</th><th>${T('சாதனம்','Device')}</th></tr></thead><tbody>`;
+    custMatches.forEach(c=>{ html += `<tr><td>${c.job_id}</td><td>${c.customer_name}</td><td>${c.mobile}</td><td>${c.device_type} - ${c.brand} ${c.model}</td></tr>`; });
+    html += `</tbody></table>`;
+  }
+
+  const vendorMatches = DB.vendors.filter(v=>v.name.toLowerCase().includes(q));
+  if(vendorMatches.length){
+    html += `<h3>${T('விற்பனையாளர் முடிவுகள்','Vendor Results')}</h3><table><thead><tr><th>${T('பெயர்','Name')}</th><th>${T('தொடர்பு','Contact')}</th><th>${T('மொபைல்','Mobile')}</th></tr></thead><tbody>`;
+    vendorMatches.forEach(v=>{ html += `<tr><td>${v.name}</td><td>${v.contact||''}</td><td>${v.mobile||''}</td></tr>`; });
+    html += `</tbody></table>`;
+  }
+
+  const partMatches = DB.purchases.filter(p=>p.part_name.toLowerCase().includes(q) || (p.vendor_name||'').toLowerCase().includes(q) || p.job_id.toLowerCase().includes(q));
+  if(partMatches.length){
+    html += `<h3>${T('ஸ்பேர் பார்ட் முடிவுகள்','Spare Part Results')}</h3><table><thead><tr><th>Purchase ID</th><th>Job ID</th><th>${T('பார்ட்','Part')}</th><th>${T('விற்பனையாளர்','Vendor')}</th><th>${T('நிலை','Status')}</th></tr></thead><tbody>`;
+    partMatches.forEach(p=>{ html += `<tr><td>${p.purchase_id}</td><td>${p.job_id}</td><td>${p.part_name}</td><td>${p.vendor_name}</td><td>${p.status}</td></tr>`; });
+    html += `</tbody></table>`;
+  }
+
+  if(!html) html = `<p>${T('முடிவுகள் இல்லை','No results found')}</p>`;
+  area.innerHTML = html;
+}
+
+/* ================= UTILITIES: PRINT / EXPORT / BACKUP ================= */
+function printArea(id){
+  const content = document.getElementById(id).innerHTML;
+  const w = window.open('', '_blank');
+  w.document.write(`<html><head><title>Print</title><style>
+    table{width:100%;border-collapse:collapse;font-size:12px;}
+    th,td{border:1px solid #333;padding:5px;text-align:left;}
+    th{background:#ddd;}
+    button{display:none;}
+  </style></head><body>${content}</body></html>`);
+  w.document.close();
+  w.print();
+}
+function tableToCSV(table){
+  let csv=[];
+  table.querySelectorAll('tr').forEach(tr=>{
+    const cells = [...tr.children].map(td=>'"'+td.innerText.replace(/"/g,'""')+'"');
+    csv.push(cells.join(','));
+  });
+  return csv.join('\\n');
+}
+function downloadCSV(csv, filename){
+  const blob = new Blob(["\\uFEFF"+csv], {type:'text/csv;charset=utf-8;'});
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = filename;
+  link.click();
+}
+function exportTableExcel(tableId, title){
+  const table = document.getElementById(tableId);
+  if(!table){ alert('No table to export'); return; }
+  downloadCSV(tableToCSV(table), (title||'report')+'.csv');
+}
+function exportAllExcel(){
+  // Export all customers as a quick example - full DB export as JSON also offered
+  if(DB.customers.length===0){ alert(T('தரவு இல்லை','No data')); return; }
+  let csv = 'Job ID,Customer Name,Mobile,Device Type,Brand,Model,Complaint,Date Received,Engineer\\n';
+  DB.customers.forEach(c=>{
+    csv += `"${c.job_id}","${c.customer_name}","${c.mobile}","${c.device_type}","${c.brand}","${c.model}","${(c.complaint||'').replace(/"/g,'""')}","${c.date_received||''}","${c.engineer||''}"\\n`;
+  });
+  downloadCSV(csv, 'customers_export.csv');
+}
+function backupDB(){
+  const blob = new Blob([JSON.stringify(DB, null, 2)], {type:'application/json'});
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = 'sptracker_backup_'+new Date().toISOString().slice(0,10)+'.json';
+  link.click();
+}
+
+
+/* ═══════════════════════════════════════════════════════
+   UNIFIED LOGIN (role-based: admin / staff / engineer)
+═══════════════════════════════════════════════════════ */
+const ROLE_PINS = { admin:"1234", staff:"0000", engineer:"1111" };
+const ROLE_LABELS = { admin:"Administrator", staff:"Staff", engineer:"Service Engineer" };
+
+let _loginRole = 'admin';
+let _pin = '', _role = '', _userName = '', _locked = false, _attempts = 0, _lockTimer = null;
+
+function selectLoginRole(role){
+  _loginRole = role;
+  document.querySelectorAll('.role-tab').forEach(b=>{
+    const active = b.dataset.role===role;
+    b.style.background = active ? '#fff' : 'transparent';
+    b.style.color = active ? 'var(--blue-dark)' : 'var(--gray-500)';
+    b.style.boxShadow = active ? '0 1px 4px rgba(0,0,0,.08)' : 'none';
+    b.classList.toggle('active', active);
+  });
+}
+
+function pinKey(d){
+  if(_locked || _pin.length>=4) return;
+  _pin += String(d); _drawLoginDots();
+  if(_pin.length===4) checkLoginPin();
+}
+function pinBack(){
+  if(_locked) return;
+  _pin = _pin.slice(0,-1); _drawLoginDots(); _loginErr('');
+}
+function _drawLoginDots(){
+  document.querySelectorAll('#login-pin-dots .dot').forEach((d,i)=>{
+    d.style.background = i<_pin.length ? 'var(--blue-dark)' : '#e2e8f0';
+    d.style.transform = i<_pin.length ? 'scale(1.3)' : 'scale(1)';
+  });
+}
+function _loginErr(msg){
+  const el = document.getElementById('login-err');
+  if(el){ el.textContent = msg; el.style.opacity = msg ? '1' : '0'; }
+}
+function checkLoginPin(){
+  const name = document.getElementById('login-name').value.trim();
+  if(!name){
+    _loginErr('Please enter your name first');
+    _pin=''; _drawLoginDots();
+    document.getElementById('login-name').focus();
+    return;
+  }
+  if(_pin === ROLE_PINS[_loginRole]){
+    _role = _loginRole;
+    _userName = name;
+    doLoginUnlock();
+    return;
+  }
+  _attempts++;
+  _loginErr('Wrong PIN! ' + Math.max(0,3-_attempts) + ' tries remaining');
+  _pin=''; _drawLoginDots();
+  if(_attempts>=3) _lockLoginPad();
+}
+function _lockLoginPad(){
+  _locked = true; let s = 30;
+  _loginErr('Too many attempts. Wait ' + s + 's...');
+  const pad = document.getElementById('login-pin-pad');
+  if(pad){ pad.style.opacity='0.3'; pad.style.pointerEvents='none'; }
+  _lockTimer = setInterval(()=>{
+    s--; _loginErr('Too many attempts. Wait ' + s + 's...');
+    if(s<=0){
+      clearInterval(_lockTimer); _locked=false; _attempts=0; _pin=''; _loginErr('');
+      if(pad){ pad.style.opacity='1'; pad.style.pointerEvents='auto'; }
+    }
+  },1000);
+}
+document.addEventListener('keydown', function(e){
+  const ls = document.getElementById('login-screen');
+  if(!ls || ls.style.display==='none') return;
+  if(e.key>='0' && e.key<='9'){ e.preventDefault(); pinKey(e.key); }
+  else if(e.key==='Backspace'){ e.preventDefault(); pinBack(); }
+  else if(e.key==='Enter'){ e.preventDefault(); if(_pin.length>0) checkLoginPin(); }
+});
+
+function doLoginUnlock(){
+  const ls = document.getElementById('login-screen');
+  if(ls) ls.style.display = 'none';
+  document.getElementById('app-shell').classList.add('active');
+
+  // Sidebar user info
+  document.getElementById('sb-username').textContent = _userName;
+  document.getElementById('sb-role').textContent = ROLE_LABELS[_role] || _role;
+  document.getElementById('sb-avatar').textContent = _userName.charAt(0).toUpperCase() || '?';
+
+  applyRolePermissions();
+
+  // Receipts module: data load
+  loadLocal(); loadQuotes(); loadPartners();
+  refresh(); updateReceiptNum();
+  setTimeout(updateReceiptNum,300);
+  setTimeout(updateReceiptNum,800);
+  firebaseLoad();
+  try{ document.getElementById('f-date').value=today(); }catch(e){}
+  try{ document.getElementById('f-time').value=nowTime(); }catch(e){}
+  try{ document.getElementById('q-reqOn').value=new Date().toISOString().slice(0,16); }catch(e){}
+
+  // Spare parts module: land on dashboard
+  showPage('dashboard');
+
+  // Default landing tab
+  navTo('receipts','new');
+}
+
+/* ═══════════════════════════════════════════════════════
+   ROLE-BASED UI PERMISSIONS
+═══════════════════════════════════════════════════════ */
+function applyRolePermissions(){
+  const isAdmin = _role==='admin';
+  const isStaff = _role==='staff';
+  const isEngineer = _role==='engineer';
+
+  // Receipts module: hide delete/export/import/EOD for non-admin
+  document.querySelectorAll('[onclick*="deleteReceipt"],[onclick*="deleteQuote"],[onclick*="deletePartner"]').forEach(b=>{
+    b.style.display = isAdmin ? '' : 'none';
+  });
+  document.querySelectorAll('[onclick*="exportReceiptsData"],[onclick*="exportQuotesData"]').forEach(b=>{
+    b.style.display = isAdmin ? '' : 'none';
+  });
+  const impLabel = document.querySelector('label[title="Import JSON file"]');
+  if(impLabel) impLabel.style.display = isAdmin ? '' : 'none';
+
+  const eodNav = document.getElementById('snav-eod');
+  if(eodNav) eodNav.style.display = isAdmin ? '' : 'none';
+
+  // Spare parts module: hide admin-only nav items for staff/engineer
+  const adminOnlySpares = ['snav-vendors','snav-purchases','snav-reports'];
+  adminOnlySpares.forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) el.style.display = isAdmin ? '' : 'none';
+  });
+
+  // Mode badge in topbar
+  const sub = document.getElementById('topbar-sub');
+  if(sub && !isAdmin){
+    const badge = document.createElement('span');
+    badge.className = 'mode-badge';
+    badge.textContent = ROLE_LABELS[_role] + ' Mode';
+    sub.parentElement.querySelector('.topbar-title').appendChild(badge);
+  }
+}
+
+function appLogout(){
+  if(!confirm('Logout?')) return;
+  location.reload();
+}
+
+/* ═══════════════════════════════════════════════════════
+   SIDEBAR NAVIGATION
+═══════════════════════════════════════════════════════ */
+function navTo(mod, tab){
+  // Block navigation to admin-only spares pages for non-admins
+  if(mod==='spares' && typeof SP_PAGE_ROLES !== 'undefined'){
+    const allowed = SP_PAGE_ROLES[tab];
+    if(allowed && !allowed.includes(_role)){
+      toast('Access not permitted for your role', true);
+      return;
+    }
+  }
+  if(mod==='receipts' && tab==='eod' && _role!=='admin'){
+    toast('Access not permitted for your role', true);
+    return;
+  }
+
+  document.querySelectorAll('.snav-item').forEach(b=>b.classList.remove('active'));
+  const navBtn = document.querySelector(`.snav-item[data-mod="${mod}"][data-tab="${tab}"]`);
+  if(navBtn) navBtn.classList.add('active');
+
+  document.querySelectorAll('.module-pane').forEach(p=>p.classList.remove('active'));
+  document.getElementById('module-'+mod).classList.add('active');
+
+  const titles = {
+    'receipts:new':['New Service Receipt','Computer · Laptop · Printer Service'],
+    'receipts:list':['Receipts','All service receipts'],
+    'receipts:quotes':['Price Quotes','Main Office ↔ Branch tracking'],
+    'receipts:outsource':['Outsource Partners','வெளியே repair கொடுக்கும் கடைகள்'],
+    'receipts:eod':['End of Day','Daily collection & pending summary'],
+    'spares:dashboard':['Spare Parts Dashboard','Overview & alerts'],
+    'spares:customers':['Customer Management','Job intake records'],
+    'spares:vendors':['Vendor Management','Spare part suppliers'],
+    'spares:purchases':['Spare Parts Purchase','Order tracking'],
+    'spares:received':['Spare Parts Received','Inbound stock entry'],
+    'spares:issue':['Engineer Spare Issue','Parts issued to engineers'],
+    'spares:repairs':['Repair Completion','Job repair & testing status'],
+    'spares:reports':['Reports','Vendor / customer / engineer reports'],
+    'spares:search':['Search','Find jobs, vendors, parts']
+  };
+  const key = mod+':'+tab;
+  if(titles[key]){
+    document.getElementById('topbar-title').textContent = titles[key][0];
+    document.getElementById('topbar-sub').textContent = titles[key][1];
+  }
+
+  if(mod==='receipts'){
+    showTab(tab);
+  } else if(mod==='spares'){
+    showPage(tab);
+  }
+
+  closeSidebar();
+}
+
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebar-overlay').classList.toggle('open');
+}
+function closeSidebar(){
+  if(window.innerWidth <= 900){
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('sidebar-overlay').classList.remove('open');
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════════════ */
+window.onload = function(){
+  if(FIREBASE_READY){
+    try{
+      firebase.initializeApp(FIREBASE_CONFIG);
+      db = firebase.firestore();
+      db.settings({ experimentalForceLongPolling:true });
+    }catch(e){ console.warn('Firebase init error:',e); db=null; }
+  }
+};
+</script>
+</body>
+</html>
